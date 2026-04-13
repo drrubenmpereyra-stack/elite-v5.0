@@ -1,0 +1,3241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <script src="https://unpkg.com/gojs/release/go.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. y Mgter. Rubén M. Pereyra - Sistema Gestión Elite v4.0</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <style>
+        /* --- UNIFORMIDAD DE BOTONES ELITE 4.0 --- */
+.nav-tabs-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 15px;
+    background: #222; /* Fondo oscuro para que resalten los colores */
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.nav-row {
+    display: flex;
+    flex-wrap: wrap; /* Si no entran, bajan solos */
+    gap: 8px;
+    justify-content: center;
+}
+
+.tab-btn {
+    /* Tamaño uniforme */
+    flex: 1 1 150px; /* Base de 150px, pero crecen para llenar la fila */
+    min-width: 140px;
+    max-width: 180px;
+    height: 48px;
+    
+    /* Estética */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    border-radius: 5px;
+    color: white !important;
+    font-weight: bold;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+.tab-btn:hover {
+    filter: brightness(1.2);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+}
+
+/* Ajuste para que los iconos no se peguen al texto */
+.tab-btn span {
+    font-size: 16px;
+}
+        :root { --primary: #2d5a27; --accent: #b21f1f; --success: #27ae60; --info: #346cb0; --bg: #f0f4f1; --text: #333; --ai: #8e44ad; --hint: #d35400; --warning: #f1c40f; --danger: #e74c3c; --htu: #1a4a44; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 0; height: 100vh; overflow: hidden; color: var(--text); }
+        
+        /* LOGIN */
+        /* Nuevo fondo azul intenso en degradé */
+#login-screen { 
+    position: fixed; 
+    inset: 0; 
+    background: radial-gradient(circle, #001a33 0%, #000d1a 100%); 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    z-index: 9999; 
+}
+.login-box { 
+    /* Fondo blanco con transparencia (0.1) */
+    background: rgba(255, 255, 255, 0.1); 
+    /* Efecto de desenfoque de fondo (vidrio esmerilado) */
+    backdrop-filter: blur(15px); 
+    -webkit-backdrop-filter: blur(15px);
+    padding: 50px; 
+    border-radius: 30px; 
+    width: 450px; 
+    text-align: center; 
+    /* Sombra más sutil para fondo oscuro */
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3); 
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+/* Esto fuerza el color blanco a todo lo que esté dentro de la caja de login */
+.login-box h2, 
+.login-box p, 
+.login-box label {
+    color: #ffffff !important;
+}
+        .login-field { width: 100%; padding: 18px; margin: 15px 0; border: 2px solid #c8e6c9; border-radius: 12px; outline: none; box-sizing: border-box; font-size: 1.2em; display: block; }
+        .btn-login { background: var(--primary); color: white; border: none; padding: 20px; width: 100%; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 1.3em; margin-top: 15px; }
+
+        /* NAVEGACIÓN */
+        #app-content { display: none; flex-direction: column; height: 100%; padding: 10px; box-sizing: border-box; }
+        .header { background: var(--primary); color: white; padding: 15px 30px; border-radius: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+        .nav-tabs-container { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; flex-shrink: 0; }
+        .nav-row { display: flex; gap: 6px; overflow-x: auto; }
+        .tab-btn { padding: 12px 18px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; background: #e0e0e0; font-size: 0.82em; white-space: nowrap; transition: 0.2s; flex: 1; min-width: 140px; }
+        .tab-btn.active { background: var(--info); color: white; }
+        .tab-btn.print-master { background: var(--accent); color: white; }
+        .tab-btn.btn-alert { background: var(--warning); color: #000; }
+        .tab-btn.btn-inter { background: #2c3e50; color: white; }
+        .tab-btn.btn-foco { background: #d35400; color: white; }
+        .tab-btn.btn-htu { background: var(--htu); color: white; }
+
+        .view-section { display: none; flex-grow: 1; gap: 10px; overflow: hidden; }
+        .view-section.active { display: flex; }
+        .card { background: white; border-radius: 15px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); display: flex; flex-direction: column; overflow-y: auto; border: 1px solid #eee; width: 100%; }
+        .sidebar { width: 340px; flex-shrink: 0; }
+
+        /* MÓDULO HTU ESTILOS */
+        .htu-card { border: 1px solid #ddd; padding: 15px; border-radius: 12px; margin-bottom: 12px; transition: 0.3s; background: #fff; text-align: left; }
+        .htu-card.active { border-left: 6px solid var(--htu); background: #f0f7f6; }
+        .btn-status-htu { padding: 6px 12px; border-radius: 6px; border: 1px solid #ccc; cursor: pointer; font-weight: bold; font-size: 0.85em; background: white; margin-right: 5px; }
+        .btn-status-htu.verde.active { background: #27ae60; color: white; border-color: #219150; }
+        .btn-status-htu.rojo.active { background: #e74c3c; color: white; border-color: #c0392b; }
+
+        /* SEMÁFOROS */
+        .semaforo-grid { display: flex; gap: 5px; margin-top: 5px; }
+        .check-box { flex: 1; padding: 10px; border-radius: 8px; border: 2px solid #ddd; cursor: pointer; text-align: center; font-size: 0.75em; font-weight: bold; background: #fff; display: flex; align-items: center; justify-content: center; }
+        .check-box.rojo.active { background: #f8d7da !important; border-color: #b21f1f !important; color: #721c24 !important; }
+        .check-box.verde.active { background: #d4edda !important; border-color: #27ae60 !important; color: #155724 !important; }
+        .check-box.amarillo.active { background: #fff3cd !important; border-color: #856404 !important; color: #856404 !important; }
+
+        /* DASHBOARD ALERTAS */
+        .alert-item { padding: 15px; border-radius: 12px; margin-bottom: 10px; border-left: 8px solid; display: flex; align-items: center; justify-content: space-between; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .alert-high { border-left-color: var(--danger); background: #fff5f5; }
+        .alert-mid { border-left-color: var(--warning); background: #fffdf0; }
+        .alert-info { border-left-color: var(--info); background: #f0f7ff; }
+
+        /* FORMULARIOS */
+        textarea { width: 100%; height: 90px; padding: 12px 75px 12px 12px; border: 1px solid #ddd; border-radius: 10px; box-sizing: border-box; border-left: 6px solid var(--primary); outline: none; resize: none; font-size: 0.95em; }
+        .hint { font-size: 0.75em; color: var(--hint); font-style: italic; display: block; margin-bottom: 5px; font-weight: bold; }
+
+        /* IA NLP TAGS */
+        .nlp-tag { display: inline-block; background: var(--ai); color: white; padding: 4px 10px; border-radius: 15px; font-size: 0.7em; margin: 3px; font-weight: bold; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* FARMACOLOGÍA ESTILOS */
+        .farma-label { font-weight: bold; color: var(--primary); margin-top: 15px; display: block; }
+        .info-box { background: #e3f2fd; padding: 15px; border-radius: 10px; margin-top: 10px; border-left: 5px solid var(--info); font-size: 0.95em; line-height: 1.4; }
+        .ai-box { background: #f3e5f5; padding: 15px; border-radius: 10px; margin-top: 20px; border: 1px dashed var(--ai); color: #4a148c; display: none; line-height: 1.5; }
+
+        /* AGENDA MEJORADA */
+        .agenda-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; background: white; padding: 10px; border-radius: 10px; }
+       .agenda-grid { 
+    display: grid; 
+    grid-template-columns: 85px repeat(7, 1fr); 
+    gap: 1px; 
+    background: #ddd; 
+    border: 1px solid #ccc; 
+    width: 100%; 
+    border-radius: 10px; 
+    overflow-y: auto; 
+    max-height: 70vh; 
+}
+        .agenda-header { background: #f8f9fa; text-align: center; padding: 10px; font-weight: bold; border: 1px solid #ddd; font-size: 0.8em; }
+        .slot { background: white; min-height: 55px; font-size: 0.82em; padding: 5px; cursor: pointer; border-bottom: 1px solid #eee; transition: 0.2s; }
+        .slot:hover { background: #f1f1f1; }
+        .slot.occupied { background: #e8f5e9; border-left: 5px solid var(--success); font-weight: bold; }
+        .slot.today { background: #fff9c4; }
+
+        /* MODALES */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 10000; }
+        .modal-content { background: white; padding: 30px; border-radius: 20px; width: 550px; max-height: 90vh; overflow-y: auto; }
+        .btn-del { background: var(--accent); color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        
+        canvas { background: white; border: 1px solid #ddd; border-radius: 10px; }
+        .dim-header { background: #f0f0f0; padding: 10px 15px; font-weight: bold; font-size: 1em; color: var(--primary); margin-top: 20px; border-radius: 8px; border-left: 5px solid var(--primary); }
+        .guia-box { background: #fff9c4; padding: 20px; border-radius: 12px; border: 1px solid #fbc02d; margin-top: 30px; font-size: 0.9em; line-height: 1.5; }
+        .btn-print { background: var(--info); color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-bottom: 15px; width: fit-content; align-self: flex-end; }
+        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #eee; cursor: pointer; }
+
+        /* BOTONES BACKUP HEADER */
+        .backup-btns { display: flex; gap: 10px; }
+        .btn-backup { background: #fff; color: var(--primary); border: none; padding: 8px 12px; border-radius: 6px; font-size: 0.75em; font-weight: bold; cursor: pointer; }
+
+        /* NUEVOS ESTILOS LINEA DE TIEMPO */
+        .timeline-container { border-left: 3px solid var(--info); padding-left: 20px; margin-top: 20px; }
+        .timeline-item { position: relative; margin-bottom: 20px; background: #f8f9fa; padding: 10px; border-radius: 8px; border: 1px solid #eee; }
+        .timeline-item::before { content: ""; position: absolute; left: -28px; top: 10px; width: 12px; height: 12px; border-radius: 50%; background: var(--info); border: 3px solid white; }
+
+        /* ESTILO PARA IMPRESIÓN */
+        @media print {
+            body { background: white; overflow: visible; }
+            #app-content, .modal, .nav-tabs-container, .header { display: none !important; }
+            #print-area { display: block !important; padding: 20px; }
+            .no-print { display: none !important; }
+        }
+        #print-area { display: none; background: white; height: auto; overflow: visible; }
+        
+        /* INTERCONSULTA STYLES */
+        .inter-opt { display: flex; align-items: center; gap: 10px; padding: 10px; border-bottom: 1px solid #eee; }
+
+        /* ESTILOS GENOGRAMA */
+        .genograma-controls { display: flex; gap: 10px; margin-bottom: 10px; background: #f9f9f9; padding: 10px; border-radius: 8px; border: 1px solid #ddd; }
+        #canvasGenograma { background: #fff; cursor: crosshair; touch-action: none; border: 2px solid #ccc; }
+        .btn-gen { padding: 8px 12px; border-radius: 6px; border: none; cursor: pointer; font-weight: bold; font-size: 0.8em; }
+
+        /* ESTILOS REGISTRO DE SESION HC v3.2 */
+        .session-hc-log { border-left: 4px solid var(--ai); background: #fafafa; padding: 10px; border-radius: 8px; margin-bottom: 10px; font-size: 0.9em; }
+        .btn-mic-hc { background: var(--danger); color: white; border: none; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .btn-mic-hc.active { animation: pulse-red 1.5s infinite; background: #000; }
+        @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(231, 76, 60, 0); } 100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); } }
+
+        /* Estilos Eje 1 Foco */
+        .foco-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; height: 100%; }
+        .foco-inputs { overflow-y: auto; padding-right: 15px; }
+        .foco-canvas-area { position: relative; background: #fff; border-radius: 15px; border: 1px solid #ddd; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        #canvasFoco { max-width: 100%; height: auto; border: none; }
+    </style>
+</head>
+<body>
+
+    <div id="print-area"></div>
+
+    <div id="login-screen">
+    <div class="login-box">
+        <img src="elite40.jpg" alt="Elite 5.0 Logo" style="width: 280px; height: auto; margin-bottom: 20px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+        
+        <h2>Dr. y Mgter. Rubén M. Pereyra</h2>
+        
+        <p style="font-size:1.1em; font-weight:bold; color: white; margin-bottom: 5px;">SISTEMA GESTIÓN ELITE v5.0</p>
+        
+        <input type="text" id="userIn" class="login-field" placeholder="Usuario">
+        <input type="password" id="passIn" class="login-field" placeholder="Contraseña">
+        <button class="btn-login" onclick="ejecutarLogin()">INGRESAR AL SISTEMA</button>
+
+        <p style="margin-top: 20px; font-size: 0.8em; color: rgba(255,255,255,0.7);">
+            Copyright &copy; 2026 Dr. y Mgter Rubén M. Pereyra
+        </p>
+    </div>
+</div>
+
+    <div id="app-content">
+        <div class="header">
+         <h2 style="color: white !important; text-shadow: 0 2px 4px rgba(0,0,0,0.5); margin-top: 0;">Dr. y Mgter. Rubén M. Pereyra</h2>
+        <p style="font-size:1.1em; font-weight:bold; color: white !important;">SISTEMA GESTIÓN ELITE v5.0</p>
+            <div class="backup-btns">
+                <button class="btn-backup" onclick="exportarBackup()">💾 EXPORTAR BACKUP</button>
+                <button class="btn-backup" onclick="document.getElementById('importFile').click()">📂 IMPORTAR BACKUP</button>
+                <input type="file" id="importFile" style="display:none" onchange="importarBackup(event)">
+                <button onclick="location.reload()" style="background:white; color:var(--accent); border:none; padding:8px 12px; border-radius:6px; font-weight:bold; cursor:pointer; font-size: 0.75em;">SALIR</button>
+            </div>
+        </div>
+<div class="nav-tabs-container">
+    <div class="nav-row">
+        <button class="tab-btn" style="background-color: #2c3e50;" onclick="switchTab('pacs', this)">👤 PACIENTES</button>
+        <button class="tab-btn" style="background-color: #34495e;" onclick="switchTab('agen', this)">📅 AGENDA</button>
+        <button class="tab-btn" style="background-color: #c0392b;" onclick="switchTab('alertas', this)">🚨 DASHBOARD</button>
+        <button class="tab-btn" style="background-color: #27ae60;" onclick="switchTab('conta', this)">💰 FINANZAS</button>
+        <button class="tab-btn" style="background-color: #7f8c8d;" onclick="switchTab('primera', this)">📝 ADMISIÓN</button>
+        <button onclick="abrirCentroImpresion()" style="background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; display: flex; align-items: center; gap: 8px;">
+    <span>🖨️</span> CENTRO DE IMPRESIÓN
+</button>
+    </div>
+    
+    <div class="nav-row">
+        <button class="tab-btn" style="background-color: #e67e22;" onclick="switchTab('foco', this)">🎯 EJE 1: FOCO</button>
+        <button class="tab-btn" style="background-color: #d35400;" onclick="switchTab('estrategia', this)">♟️ ESTRATEGIA</button>
+        <button class="tab-btn" style="background-color: #2c3e50;" onclick="fy_iniciarModulo()">🧠 EJE 2: YOICAS</button>
+        <button class="tab-btn" style="background-color: #16a085;" onclick="rtp_iniciarModulo()">🤝 EJE 3: RTP</button>
+        <button type="button" class="tab-btn" onclick="abrirFormularioEjes()" 
+        style="background:#2980b9; color:white; font-weight:bold; padding:10px 15px; margin:5px; border:none; border-radius:4px; cursor:pointer; box-shadow: 0 4px #1c5982;">
+    📊 EJES DEL PT
+</button>
+<button onclick="abrirMedidorNeural()" style="background-color: #673ab7; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin: 5px; display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.3); vertical-align: middle;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.04Z"/>
+        <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.04Z"/>
+    </svg>
+    <span>Medidor Reserva Neural</span>
+</button>
+<button onclick="abrirAnclajes()" style="background-color: #00796b; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin: 5px; display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    <span>Anclajes y Tareas</span>
+</button>
+<script>
+    // 1. Memoria global (Cerebro)
+    if (typeof datosEjesFiorini === 'undefined') {
+        var datosEjesFiorini = { eje1: 0, eje2: 0, eje3: 0 };
+    }
+
+    // 2. Función para botones verdes (Captura)
+    function integrarEje(num) {
+        var valor = prompt("Ingrese valor para Eje " + num + " (Escala 1 al 10):", "5");
+        if (valor) {
+            var n = parseFloat(valor);
+            if (num === 1) datosEjesFiorini.eje1 = n;
+            if (num === 2) datosEjesFiorini.eje2 = n;
+            if (num === 3) datosEjesFiorini.eje3 = n;
+            alert("Eje " + num + " guardado con éxito.");
+        }
+    }
+
+    // 3. Función para abrir el cuadro azul
+    function abrirFormularioEjes() {
+        document.getElementById('inputCentralEje1').value = datosEjesFiorini.eje1;
+        document.getElementById('inputCentralEje2').value = datosEjesFiorini.eje2;
+        document.getElementById('inputCentralEje3').value = datosEjesFiorini.eje3;
+        document.getElementById('modalEjesCentral').style.display = 'block';
+    }
+
+    // 4. Función para dibujar el Radar
+    function abrirRadarFiorini() {
+        document.getElementById('modalEjesCentral').style.display = 'none';
+        document.getElementById('modalRadar').style.display = 'flex';
+        document.getElementById('respuestaIA').style.display = 'none'; 
+        
+        var canvas = document.getElementById('canvasRadar');
+        var ctx = canvas.getContext('2d');
+        var v1 = parseFloat(document.getElementById('inputCentralEje1').value) || 0;
+        var v2 = parseFloat(document.getElementById('inputCentralEje2').value) || 0;
+        var v3 = parseFloat(document.getElementById('inputCentralEje3').value) || 0;
+        
+        var cx = 200, cy = 200, rMax = 140;
+        ctx.clearRect(0,0,400,400);
+
+        // Dibujo de telaraña (guías)
+        ctx.strokeStyle = "#eee";
+        for(var r=1; r<=5; r++) {
+            ctx.beginPath(); ctx.arc(cx, cy, (rMax/5)*r, 0, Math.PI*2); ctx.stroke();
+        }
+
+        // Dibujo del triángulo diagnóstico
+        var angs = [-Math.PI/2, (2*Math.PI/3)-Math.PI/2, (4*Math.PI/3)-Math.PI/2];
+        var vals = [v1, v2, v3];
+        ctx.beginPath();
+        ctx.fillStyle = "rgba(22, 160, 133, 0.3)";
+        ctx.strokeStyle = "#16a085";
+        ctx.lineWidth = 3;
+
+        vals.forEach((v, i) => {
+            var d = (Math.min(v, 10)/10) * rMax;
+            var x = cx + d * Math.cos(angs[i]);
+            var y = cy + d * Math.sin(angs[i]);
+            if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        });
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+
+    // 5. Función de Informe con IA (Interpretación)
+    function generarInformeIA() {
+        var v1 = parseFloat(document.getElementById('inputCentralEje1').value);
+        var v2 = parseFloat(document.getElementById('inputCentralEje2').value);
+        var v3 = parseFloat(document.getElementById('inputCentralEje3').value);
+        var res = document.getElementById('respuestaIA');
+        res.style.display = "block";
+        
+        var txt = "<b>Interpretación Clínica Sugerida:</b><br>";
+        if(v1 <= 4) txt += "• Eje I: Fragilidad estructural. Fortalecer funciones yoicas.<br>";
+        if(v2 >= 7) txt += "• Eje II: Alta focalización y dinamismo del conflicto.<br>";
+        if(v3 <= 4) txt += "• Eje III: RTP con resistencias. Trabajar alianza.<br>";
+        if(v1 > 6 && v2 > 6 && v3 > 6) txt += "• Configuración equilibrada: Apto para psicoterapia breve focalizada.";
+        
+        res.innerHTML = txt;
+    }
+    function valorarFocoConIA() {
+    // 1. Recolectar datos de los 7 campos del Foco
+    let campos = [];
+    let textoTotal = "";
+    let vacios = 0;
+
+    for (let i = 1; i <= 7; i++) {
+        let val = document.getElementById('f' + i).value.trim();
+        if (val === "") vacios++;
+        campos.push(val);
+        textoTotal += val + " ";
+    }
+
+    let divRes = document.getElementById('resultadoIAFoco');
+    divRes.style.display = "block";
+
+    // 2. Validación inicial
+    if (vacios > 2) {
+        divRes.innerHTML = "❌ <b>Análisis Incompleto:</b> Para una valoración coherente, debe completar al menos 5 de los 7 campos del Eje 1.";
+        return;
+    }
+
+    // 3. Algoritmo de Evaluación de Extensión y Coherencia
+    let puntaje = 0;
+    let diagnosticoIA = "";
+    let largo = textoTotal.length;
+
+    // Evaluación por extensión y riqueza léxica
+    if (largo > 350) {
+        puntaje = 9;
+        diagnosticoIA = "<b>Foco Óptimo:</b> Se observa una elaboración exhaustiva. La correlación entre la historia, el conflicto actual y el momento evolutivo sugiere un foco altamente delimitado y operativo.";
+    } else if (largo > 180) {
+        puntaje = 7;
+        diagnosticoIA = "<b>Foco Delimitado:</b> La extensión es adecuada. Existe una coherencia narrativa que permite identificar el punto de urgencia, aunque podría precisarse más la conexión histórica.";
+    } else if (largo > 80) {
+        puntaje = 5;
+        diagnosticoIA = "<b>Foco en Proceso:</b> Descripción estándar. La brevedad del relato puede indicar un foco todavía difuso o en vías de clarificación clínica.";
+    } else {
+        puntaje = 3;
+        diagnosticoIA = "<b>Foco Insuficiente:</b> La descripción es muy escueta. Riesgo de abordaje inespecífico. Se recomienda profundizar en la jerarquización de los conflictos.";
+    }
+
+    // 4. Mostrar Resultado
+    divRes.innerHTML = `
+        <div style="font-weight:bold; margin-bottom:5px; color:#8e44ad;">Dictamen de IA sobre Eje 1:</div>
+        ${diagnosticoIA}<br><br>
+        <div style="font-size:15px; font-weight:bold; text-align:right;">Valor Sugerido para el Radar: <span style="font-size:20px;">${puntaje}</span></div>
+    `;
+
+    // Notificación rápida
+    alert("Análisis finalizado. Valor sugerido: " + puntaje);
+}
+</script>
+
+<div id="modalEjesCentral" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:350px; background:white; border:3px solid #2980b9; border-radius:12px; padding:20px; z-index:999999; box-shadow: 0 10px 30px rgba(0,0,0,0.5); font-family: Arial;">
+    <h3 style="margin-top:0; color:#2980b9; text-align:center;">Ejes del Proceso</h3>
+    <div style="background:#f9f9f9; padding:10px; font-size:12px; margin-bottom:15px; border-left:4px solid #2c3e50;">
+        <b>Escala de Valoración:</b><br>
+        1-4: Bajo/Frágil | 5-6: Medio | 7-10: Alto/Fuerte
+    </div>
+    Eje I: <input type="number" id="inputCentralEje1" style="width:50px; float:right;"><br><br>
+    Eje II: <input type="number" id="inputCentralEje2" style="width:50px; float:right;"><br><br>
+    Eje III: <input type="number" id="inputCentralEje3" style="width:50px; float:right;"><br><br>
+    <button onclick="abrirRadarFiorini()" style="width:100%; background:#d35400; color:white; padding:12px; border:none; border-radius:5px; cursor:pointer; font-weight:bold; font-size:14px;">📊 GENERAR RADAR FIORINI</button>
+    <button onclick="document.getElementById('modalEjesCentral').style.display='none'" style="width:100%; margin-top:8px; border:none; background:none; cursor:pointer; color:gray;">Cancelar</button>
+</div>
+
+<div id="modalRadar" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:999999; justify-content:center; align-items:center; flex-direction:column;">
+    <div style="background:white; padding:25px; border-radius:15px; text-align:center; box-shadow: 0 0 40px rgba(0,0,0,0.5);">
+        <canvas id="canvasRadar" width="400" height="400"></canvas>
+        <div id="respuestaIA" style="display:none; text-align:left; background:#e8f4f8; padding:12px; margin:10px 0; border-radius:8px; font-size:13px; max-width:380px; border:1px solid #bde0eb;"></div>
+        <div style="display:flex; gap:12px; margin-top:10px;">
+            <button onclick="generarInformeIA()" style="flex:1; background:#16a085; color:white; padding:12px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">🤖 Informe IA</button>
+            <button onclick="document.getElementById('modalRadar').style.display='none'" style="flex:1; background:#7f8c8d; color:white; padding:12px; border:none; border-radius:6px; cursor:pointer;">Cerrar</button>
+        </div>
+    </div>
+</div>
+        <button type="button" class="tab-btn" 
+        style="background-color: #2c3e50; border: 1px solid #34495e; color: #ecf0f1; font-weight: bold; padding: 10px 15px; cursor: pointer;" 
+        onclick="moduloGenograma_Iniciar()">
+    🌳 GENOGRAMA
+</button>
+<button type="button" class="tab-btn" 
+        style="background-color: #8e44ad; border: 1px solid #9b59b6; color: white; font-weight: bold; padding: 10px 15px; cursor: pointer; margin-left: 5px;" 
+        onclick="abrirContratransferencia()">
+    🧠 CONTRA TRANSF
+</button>
+<button type="button" class="tab-btn" 
+        style="background-color: #d35400; color: white; font-weight: bold; padding: 10px 15px; cursor: pointer; margin: 5px; border: none; border-radius: 4px;" 
+        onclick="abrirHerramientasUsadas()">
+    🛠️ HERRAM USADAS
+</button>
+        <button class="tab-btn" style="background-color: #8e44ad;" onclick="fiorini_abrirModal()">🌡️ ALIVIO SINT.</button>
+        <button class="tab-btn" style="background-color: #1abc9c;" onclick="switchTab('farma', this)">💊 FARMACO</button>
+        <button class="tab-btn" style="background-color: #4a69bd;" onclick="abrirModalInterconsulta()">📄 INTERCON.</button>
+    </div>
+</div>
+        <div id="view-pacs" class="view-section active">
+            <div class="card sidebar">
+                <button onclick="nuevoPaciente()" style="background:var(--success); color:white; border:none; padding:15px; border-radius:10px; width:100%; font-weight:bold;">+ REGISTRAR</button>
+                <div id="listaPacientes" style="margin-top:20px; overflow-y:auto;"></div>
+            </div>
+            <div class="card" style="flex:1;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <h3>Ficha de Identidad</h3>
+                    <button id="btnEliminarPac" class="btn-del" style="display:none" onclick="eliminarPacienteActual()">🗑️ ELIMINAR PACIENTE</button>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                    <input type="text" id="p_nombre" placeholder="Nombre completo"><input type="text" id="p_dni" placeholder="DNI">
+                    <input type="number" id="p_edad" placeholder="Edad"><input type="text" id="p_tel" placeholder="Teléfono">
+                </div>
+                <button onclick="guardarPaciente()" style="margin-top:15px; background:var(--primary); color:white; padding:15px; border:none; border-radius:10px; font-weight:bold;">💾 GUARDAR FICHA</button>
+                
+                <div id="areaRegistroSesion" style="display:none; margin-top:25px; border-top:2px solid var(--ai); padding-top:20px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <h4 style="color:var(--ai); margin:0;">📝 Registro de Sesión (Historia Clínica)</h4>
+                        <div style="display:flex; gap:10px;">
+                            <button id="btnMicHC" class="btn-mic-hc" onclick="toggleMicHC()">🎤</button>
+                            <button onclick="mejorarEscrituraIA()" style="background:var(--ai); color:white; border:none; padding:10px; border-radius:8px; font-weight:bold; cursor:pointer; font-size: 0.8em;">🧠 IA CLÍNICA</button>
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
+                        <input type="date" id="rs_fecha" style="padding:10px; border:1px solid #ddd; border-radius:8px;">
+                        <input type="time" id="rs_hora" style="padding:10px; border:1px solid #ddd; border-radius:8px;">
+                    </div>
+                    <textarea id="rs_notas" style="height:120px; border-left:6px solid var(--ai);" placeholder="Notas prioritarias de la sesión..."></textarea>
+                    <button onclick="guardarSesionHC()" style="width:100%; background:var(--success); color:white; border:none; padding:15px; border-radius:10px; font-weight:bold; cursor:pointer; margin-top:10px;">💾 REGISTRAR EN HISTORIA CLÍNICA</button>
+                    <button onclick="abrirConsentimiento()" style="width:100%; background:var(--info); color:white; border:none; padding:15px; border-radius:10px; font-weight:bold; cursor:pointer; margin-top:10px;">📜 GESTIONAR CONSENTIMIENTO INFORMADO</button>
+                    
+                    <div id="hc_listado_cronologico" style="margin-top:20px; max-height:300px; overflow-y:auto; border-top:1px solid #eee; padding-top:15px;"></div>
+                </div>
+
+                <div id="areaNotasIA" style="display:none; margin-top:30px; background:#fff; border-top:2px solid #eee; padding-top:20px;">
+                    <label class="hint">🧠 Notas de Evolución con IA (Detección de Conceptos Psicodinámicos)</label>
+                    <textarea id="nlpInput" style="height:120px; border-left:6px solid var(--ai);" placeholder="Escriba el relato de la sesión aquí... Ej: El paciente presenta transferencia negativa y mucha resistencia inconsciente..." oninput="analizarNLP()"></textarea>
+                    <div id="nlpTags" style="margin-top:10px; min-height:30px;"></div>
+                </div>
+
+                <div id="areaTimeline" style="display:none; margin-top:10px; border-top:1px solid #eee; padding-top:10px;">
+                    <div id="contenedorMapaCalor" style="margin-bottom: 30px; background: #fff; padding: 15px; border-radius: 12px; border: 1px solid #eee;">
+    <h4 style="margin-top: 0; color: var(--ai);">📊 Mapa de Calor Temático (Densidad Psicodinámica)</h4>
+    <p class="hint">Visualización de la prevalencia de conceptos detectados por IA en las sesiones.</p>
+    <div style="height: 200px; width: 100%; position: relative; display: flex; align-items: flex-end; gap: 4px; border-bottom: 2px solid #ccc; padding-bottom: 5px;" id="graficoHeatmap">
+        </div>
+    <div style="display: flex; justify-content: space-around; margin-top: 10px; font-size: 0.75em; font-weight: bold;">
+        <span style="color: var(--danger);">● Defensas/Resistencia</span>
+        <span style="color: var(--info);">● Dinamismos (Transf.)</span>
+        <span style="color: var(--success);">● Avances/Insight</span>
+    </div>
+</div><h4>📈 Línea de Tiempo Evolutiva</h4>
+                    <div style="background:#f9f9f9; padding:15px; border-radius:10px; margin-bottom:15px;">
+                        <input type="text" id="hitoTexto" placeholder="Describir hito o cambio relevante..." style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:8px;">
+                        <button onclick="guardarHito()" style="width:100%; background:var(--info); color:white; border:none; padding:10px; border-radius:8px; font-weight:bold; cursor:pointer;">Registrar en Historia Clínica</button>
+                    </div>
+                    <div id="contTimeline" class="timeline-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-alertas" class="view-section">
+            <div class="card" style="flex:1;">
+                <h3>🚨 Dashboard de Alertas Tempranas</h3>
+                <p class="hint">Análisis automático basado en semaforización, agenda y clínica.</p>
+                <div id="contenedorAlertas" style="margin-top:15px;">
+                    </div>
+            </div>
+        </div>
+
+        <div id="view-foco" class="view-section">
+            <div class="card sidebar">
+                <h3>Pacientes</h3>
+                <div id="listaPacFoco"></div>
+                <hr>
+                <h4>Historial Focos</h4>
+                <div id="historialFocoList" style="overflow-y:auto;"></div>
+                <button onclick="generarReporteEvolucionFoco()" style="width:100%; background:var(--ai); color:white; padding:12px; border:none; border-radius:8px; font-weight:bold; margin-top:15px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">``
+    📈 EVOLUCIÓN DE FOCO IA
+</button>
+            </div>
+            <div class="card" style="flex:1;">
+                <div class="foco-grid">
+                    <div class="foco-inputs" id="areaFocoInputs" style="display:none;">
+                        <h3 style="color:var(--primary)">🎯 Eje 1: El Foco (Fiorini)</h3>
+                        
+                        <label class="hint">1- Motivo de consulta y conflicto nuclear: (Motivo explícito / inconsciente)</label>
+                        <textarea id="f1" oninput="dibujarCanvasFoco()"></textarea>
+
+                        <label class="hint">2- Situación actual estructurada a partir de un eje: (Breve hipótesis clínica)</label>
+                        <textarea id="f2" oninput="dibujarCanvasFoco()"></textarea>
+
+                        <label class="hint">3- Situación grupal: (Dinamismos, conflictos, roles, recuerdos)</label>
+                        <textarea id="f3" oninput="dibujarCanvasFoco()"></textarea>
+
+                        <label class="hint">4- Aspectos caracterológicos individuales: (Psicodinamismos, defensas, recursos)</label>
+                        <textarea id="f4" oninput="dibujarCanvasFoco()"></textarea>
+
+                        <label class="hint">5- Determinantes del contexto social más amplio: (Económicos, sociales, culturales)</label>
+                        <textarea id="f5" oninput="dibujarCanvasFoco()"></textarea>
+
+                        <label class="hint">6- Aspectos histórico genéticos: (Individuales, grupales, sociales)</label>
+                        <textarea id="f6" oninput="dibujarCanvasFoco()"></textarea>
+
+                        <label class="hint">7- Momento evolutivo: (Individual, grupal, social)</label>
+                        <textarea id="f7" oninput="dibujarCanvasFoco()"></textarea>
+                        <div style="background: #fdfefe; border: 1px solid #d1d5db; padding: 15px; border-radius: 10px; margin: 20px 0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+    <div style="text-align: center; margin-bottom: 10px;">
+        <span style="font-size: 12px; color: #6b7280; font-weight: bold; text-transform: uppercase;">Herramientas de Valoración Diagnóstica</span>
+    </div>
+    
+    <div style="display: flex; gap: 10px; justify-content: center;">
+        <button type="button" onclick="valorarFocoConIA()" style="background:#8e44ad; color:white; padding:12px 20px; border-radius:6px; cursor:pointer; border:none; font-weight:bold; display: flex; align-items: center; gap: 8px;">
+            🤖 Analizar Coherencia e IA
+        </button>
+
+        <button type="button" onclick="integrarEje(1)" style="background:#16a085; color:white; padding:12px 20px; border-radius:6px; cursor:pointer; border:none; font-weight:bold; display: flex; align-items: center; gap: 8px;">
+            📥 Integrar Eje 1 al Radar
+        </button>
+    </div>
+
+    <div id="resultadoIAFoco" style="display:none; margin-top: 15px; padding: 12px; border-radius: 8px; background: #f4ecf7; border-left: 5px solid #8e44ad; font-size: 13px; line-height: 1.5; color: #2c3e50;">
+    </div>
+</div>
+
+                        <button onclick="guardarFocoSnapshot()" style="background:var(--success); color:white; padding:15px; border:none; border-radius:10px; width:100%; font-weight:bold; cursor:pointer; margin-top:15px;">💾 GUARDAR FOCO CON FECHA Y HORA</button>
+                    </div>
+                    <div class="foco-canvas-area">
+                        <canvas id="canvasFoco" width="850" height="600"></canvas>
+                        <div style="text-align: center; margin-top: 15px;">
+    <button type="button" onclick="integrarEje(1)" 
+            style="background:#16a085; color:white; padding:10px 20px; border-radius:5px; cursor:pointer; border:none; font-weight:bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+        📥 Integrar Eje 1 al Radar
+    </button>
+</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-agen" class="view-section">
+            <div class="card" style="flex:1; width:100%">
+                <div class="agenda-controls">
+    <button class="tab-btn" onclick="cambiarSemana(-1)">◀ Semana Anterior</button>
+    <h3 id="labelSemana" style="margin:0; color:var(--primary)">Semana</h3>
+    <button class="tab-btn" onclick="cambiarSemana(1)">Semana Siguiente ▶</button>
+    
+    <button onclick="prepararRecordatorio()" style="background-color: #25D366; color: white; padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; display: inline-flex; align-items: center; gap: 8px; margin-left: 10px;">
+        📱 Recordatorio
+    </button>
+</div>
+<div id="gridAgenda" class="agenda-grid"></div>
+        </div> 
+    </div>
+</div>
+
+        <div id="view-primera" class="view-section">
+            <div class="card sidebar"><div id="listaPacPrimera"></div></div>
+            <div class="card" style="flex:1; overflow-y:auto;">
+                <h3>Protocolo de Entrevista Inicial</h3>
+                <h4 style="color:var(--primary); background:#e8f5e9; padding:10px; border-radius:8px;">a. Diagnóstico: información que propone el paciente</h4>
+                <div class="field-group"><label>a1. Diagnóstico Clínico Pasicodinámico</label><textarea id="pe_diag"></textarea></div>
+                <div class="card" style="background:#f8fcf8; border:2px solid #d4edda; margin-bottom:25px; padding:15px; min-height:400px; overflow-y:scroll;">
+                    <label style="color:var(--primary); font-weight:bold;">a2. Motivación y actitudes:</label>
+                    <div id="contMotivacion"></div>
+                </div>
+                <div class="field-group"><label>a.3 Condiciones de vida</label><textarea id="pe_vida"></textarea></div>
+                <h4 style="color:var(--primary); background:#e8f5e9; padding:10px; border-radius:8px; margin-top:30px;">b. Información que devuelve inicialmente el terapeuta</h4>
+                <textarea id="pe_devo"></textarea>
+                <h4 style="color:var(--primary); background:#e8f5e9; padding:10px; border-radius:8px;">c. Confrontación y búsqueda de acuerdos</h4>
+                <textarea id="pe_conf"></textarea>
+                <h4 style="color:var(--primary); background:#e8f5e9; padding:10px; border-radius:8px;">d. Proposición de un contrato terapéutico</h4>
+                <textarea id="pe_cont"></textarea>
+                <button onclick="guardarPaciente()" style="background:var(--success); color:white; padding:20px; border:none; border-radius:12px; font-weight:bold;">💾 GUARDAR ADMISIÓN</button>
+            </div>
+        </div>
+
+        <div id="view-estrategia" class="view-section">
+            <div class="card sidebar"><div id="listaPacEstrategia"></div></div>
+            <div class="card" style="flex:1;">
+                <h3>🎯 Plan Estratégico</h3>
+                <div id="areaEstrategia" style="display:none">
+                    <div style="background:#f9f9f9; padding:20px; border-radius:12px; margin-bottom:20px;">
+                        <input type="text" id="objTexto" placeholder="Definir nuevo objetivo..." style="width:100%; padding:15px; margin-bottom:10px; border:1px solid #ddd; border-radius:10px;">
+                        <div class="semaforo-grid" id="contSemaforoEstrategia">
+                            <div class="check-box rojo" onclick="marcar(this)">🔴 Rojo</div>
+                            <div class="check-box amarillo" onclick="marcar(this)">🟡 Amarillo</div>
+                            <div class="check-box verde" onclick="marcar(this)">🟢 Verde</div>
+                        </div>
+                        <button onclick="guardarObjetivo()" class="btn-login" style="margin-top:15px; width:100%;">Añadir Objetivo</button>
+                    </div>
+                    <div id="listaObjetivos"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-influencias" class="view-section">
+            <div class="card sidebar"><div id="listaPacInflu"></div></div>
+            <div class="card" style="flex:1; display: flex; flex-direction: row; gap: 20px;">
+                <div style="flex: 1;">
+                    <h3>🔄 Influencias y Dinamismos</h3>
+                    <div id="contInfluencias"></div>
+                </div>
+                <div style="width: 400px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <h4 style="color: var(--primary);">Radar Evolutivo</h4>
+                    <canvas id="canvasRadar" width="350" height="350"></canvas>
+                    <p class="hint" style="text-align: center; margin-top: 10px;">El gráfico se actualiza automáticamente al marcar los indicadores de la izquierda.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-genograma" class="view-section">
+            <div class="card sidebar"><div id="listaPacGen"></div></div>
+            <div class="card" style="flex:1;">
+                <h3>🕸️ Genograma Digital Interactiva</h3>
+                <div class="genograma-controls">
+                    <input type="text" id="gen_nombre" placeholder="Nombre persona..." style="padding:8px; border-radius:6px; border:1px solid #ccc;">
+                    <button class="btn-gen" style="background:var(--primary); color:white;" onclick="agregarPersonaGen()">+ Persona</button>
+                    <div style="width: 2px; background: #ddd; margin: 0 5px;"></div>
+                    <button id="btnModoVerde" class="btn-gen" style="background:var(--success); color:white; opacity:0.4;" onclick="setModoVinculo('apoyo')">Apoyo</button>
+                    <button id="btnModoRojo" class="btn-gen" style="background:var(--danger); color:white; opacity:0.4;" onclick="setModoVinculo('conflicto')">Conflicto</button>
+                    <button id="btnModoGris" class="btn-gen" style="background:#777; color:white; opacity:0.4;" onclick="setModoVinculo('distancia')">Distancia</button>
+                    <button class="btn-gen" style="background:#eee; color:#333; margin-left:auto;" onclick="limpiarGenograma()">Borrar Mapa</button>
+                </div>
+                <canvas id="canvasGenograma" width="850" height="600"></canvas>
+                <p class="hint">Click sobre persona para mover. Shift + Click para unir dos personas. Arrastre círculos libremente.</p>
+            </div>
+        </div>
+
+        <div id="view-contratransferencia" class="view-section">
+            <div class="card sidebar"><div id="listaPacContra"></div></div>
+            <div class="card" style="flex:1; overflow-y:auto;">
+                <h3 id="contraPacNom">Rúbrica de Contratransferencia</h3>
+                <div id="contRMRC"></div>
+                <div class="guia-box"><strong>Verde:</strong> Elaborada. <strong>Rojo:</strong> Punto Ciego.</div>
+            </div>
+        </div>
+
+        <div id="view-farma" class="view-section">
+            <div class="card sidebar"><div id="listaPacFarma"></div></div>
+            <div class="card" style="flex:1;">
+                <h3>💊 Ficha de Farmacología Aplicada</h3>
+                <div id="farmaContainer" style="display:none">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; background:#f9f9f9; padding:20px; border-radius:12px;">
+                        <div>
+                            <label class="farma-label">Grupo Farmacológico:</label>
+                            <select id="selFarmaGrupo" style="width:100%; padding:12px; border-radius:10px;" onchange="cargarMedicamentos()">
+                                <option value="">-- Seleccionar --</option>
+                                <option value="ansiedad">Ansiolíticos (Benzodiacepinas)</option>
+                                <option value="depresion">Antidepresivos (ISRS / Duales)</option>
+                                <option value="psicosis">Antipsicóticos (Neurolépticos)</option>
+                                <option value="estabilizadores">Estabilizadores del Ánimo</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="farma-label">Medicamento:</label>
+                            <select id="selFarmaMed" style="width:100%; padding:12px; border-radius:10px;" onchange="mostrarInfoFarma()">
+                                <option value="">-- Seleccionar --</option>
+                            </select>
+                        </div>
+                    </div>
+                 <div id="farmaDetalles" style="display:none; margin-top:20px;">
+    <div class="info-box">
+        <div style="display:flex; justify-content:space-between;">
+            <strong>Mecanismo de Acción:</strong> 
+            <span id="txtMecanismo" style="font-weight:bold; color:var(--info);"></span>
+        </div>
+        <br>
+        <strong>Indicaciones habituales:</strong> <span id="txtIndicaciones"></span>
+    </div>
+
+    <label class="farma-label">🔍 Monitoreo de Reacciones Adversas (RAM):</label>
+    <p class="hint">Marque los síntomas observados en el paciente para el análisis de riesgo.</p>
+    <div id="contRAM" style="margin-top:10px; background: #fff; border-radius: 8px; border: 1px solid #eee;"></div>
+
+    <button onclick="analizarFarmaInteligenteIA()" style="margin-top:20px; background:var(--ai); color:white; border:none; padding:15px; border-radius:10px; cursor:pointer; font-weight:bold; width:100%; display:flex; align-items:center; justify-content:center; gap:10px;">
+        🧠 GENERAR ANÁLISIS DE RIESGO IA
+    </button>
+    <button onclick="generarInformePsiquiatra()" style="margin-top:10px; width:100%; padding:15px; background:var(--info); color:white; border:none; border-radius:10px; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px;">
+    📄 GENERAR INFORME PARA PSIQUIATRÍA
+</button>
+    <div id="aiRespuesta" class="ai-box" style="border-left: 6px solid var(--ai); padding: 15px; margin-top: 15px;"></div>
+</div>
+                </div>
+                <div id="farmaAviso" style="text-align:center; margin-top:50px; color:#999;">Seleccione un paciente de la lista lateral.</div>
+            </div>
+        </div>
+
+        <div id="view-htu" class="view-section">
+            <div class="card sidebar"><div id="listaPacHTU"></div></div>
+            <div class="card" style="flex:1; display:flex; flex-direction:column;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3>🛠️ Herramientas Técnicas Usadas (HTU)</h3>
+                    <div id="labelPacHTU" style="font-weight:bold; color:var(--htu); font-size:1.2em;"></div>
+                </div>
+                <div id="htu-list-container" style="overflow-y:auto; flex:1; margin-top:15px;">
+                    <p style="color:#666; text-align:center; margin-top:20px;">Seleccione un paciente para cargar sus herramientas.</p>
+                </div>
+               <button onclick="analizarIAHTU()" style="margin-top:15px; width:100%; padding:15px; background:var(--ai); color:white; border:none; border-radius:10px; font-weight:bold; cursor:pointer;">🧠 RECOMENDACIÓN IA PSICOLÓGICA</button>
+                <button onclick="generarReporteIndicaciones()" style="margin-top:10px; width:100%; padding:15px; background:var(--primary); color:white; border:none; border-radius:10px; font-weight:bold; cursor:pointer;">📄 GENERAR INDICACIONES PARA PACIENTE</button>
+    📄 GENERAR INDICACIONES PARA PACIENTE
+</button>
+                <div id="ai-htu-box" class="ai-box"></div>
+            </div>
+        </div>
+
+        <div id="view-conta" class="view-section"><div class="card"><h3>📊 Resumen Contable</h3><div id="reporteContaHtml"></div></div></div>
+    </div>
+
+    <div class="modal" id="modalPrint">
+        <div class="modal-content">
+            <h3>🖨️ Centro de Impresión</h3>
+            <select id="selPrintPac" style="width:100%; padding:12px; margin-bottom:20px; border-radius:10px;" onchange="sincronizarDatosPacienteImpresion(this.value)"></select>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <button class="tab-btn" onclick="generarImpresion('contra')">Contratransferencia</button>
+                <button class="tab-btn" onclick="generarImpresion('influ')">Influencias</button>
+                <button class="tab-btn" onclick="generarImpresion('estra')">Estrategias</button>
+            </div>
+            <button onclick="cerrarModalPrint()" style="margin-top:20px; width:100%; padding:15px; background:#999; color:white; border:none; border-radius:10px;">Cerrar</button>
+        </div>
+    </div>
+
+    <div class="modal" id="modalInterconsulta">
+        <div class="modal-content">
+            <h3>📄 Generar Informe de Interconsulta</h3>
+            <p class="hint">Seleccione el paciente y los campos a incluir en el informe profesional.</p>
+            
+            <label>Paciente:</label>
+            <select id="selInterPac" style="width:100%; padding:12px; margin-bottom:20px; border-radius:10px;" onchange="sincronizarDatosPacienteImpresion(this.value)"></select>
+            
+            <div style="background:#f4f4f4; border-radius:10px; margin-bottom:15px;">
+                <div class="inter-opt"><input type="checkbox" id="chkDiag" checked> <label>Diagnóstico (Admisión)</label></div>
+                <div class="inter-opt"><input type="checkbox" id="chkEvo" checked> <label>Evolución (Línea de Tiempo)</label></div>
+                <div class="inter-opt"><input type="checkbox" id="chkEstra" checked> <label>Estrategias y Objetivos</label></div>
+                <div class="inter-opt"><input type="checkbox" id="chkFarma"> <label>Esquema Farmacológico</label></div>
+            </div>
+
+            <p style="font-size: 0.7em; color: var(--danger); font-weight: bold;">* Nota: Por seguridad ética, los datos de contratransferencia y notas crudas de IA están excluidos de este informe.</p>
+
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button onclick="descargarInformeInterconsulta()" style="flex:2; background:var(--primary); color:white; padding:15px; border-radius:10px; border:none; font-weight:bold; cursor:pointer;">DESCARGAR PDF PROFESIONAL</button>
+                <button onclick="cerrarModalInter()" style="flex:1; background:#999; color:white; padding:15px; border-radius:10px; border:none;">VOLVER</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modalTurno">
+        <div class="modal-content">
+            <h3>Gestión de Turno</h3>
+            <label id="fechaTurnoLabel" style="font-weight:bold; color:var(--info); display:block; margin-bottom:10px;"></label>
+            <label>Paciente</label><select id="selPacAgenda" style="width:100%; padding:12px; border-radius:10px; border:1px solid #ccc;"></select>
+            <div id="panelTurno" style="border-top:1px solid #eee; padding-top:15px; margin-top:10px;">
+                <label>Tipo</label>
+                <select id="tipoTurno" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px;" onchange="checkEntrevistaBtn()">
+                    <option value="Tratamiento">Tratamiento</option><option value="Primera">Entrevista Inicial</option><option value="Psicohigiene">Psicohigiene</option>
+                </select>
+                <div id="btnEntrevistaLink" style="display:none; margin-top:15px;"><button onclick="irFichaEntrevista()" style="width:100%; background:var(--ai); color:white; border:none; padding:12px; border-radius:8px; font-weight:bold; cursor:pointer;">📋 ABRIR FICHA ENTREVISTA</button></div>
+                <label>Asistencia</label>
+                <select id="asistencia" style="width:100%; padding:10px; margin-bottom:10px;"><option value="Pendiente">Pendiente</option><option value="Presente">Presente</option><option value="Ausente">Ausente</option></select>
+                <div style="display:flex; gap:10px; margin-bottom:10px;"><input type="number" id="monto" placeholder="$"><select id="medio"><option value="Efectivo">Efectivo</option><option value="Transferencia">Transferencia</option></select></div>
+                <select id="pagoStatus" style="width:100%;"><option value="Pendiente">Pendiente</option><option value="Abonado">Abonado</option></select>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:25px;"><button onclick="salvarTurno()" style="background:var(--primary); color:white; flex:2; border:none; padding:15px; border-radius:12px; font-weight:bold;">GUARDAR</button><button id="btnDelTurno" onclick="borrarTurno()" class="btn-del">🗑️</button><button onclick="cerrarModal()" style="background:#999; color:white; flex:1; border:none; border-radius:10px;">VOLVER</button></div>
+        </div>
+    </div>
+<div class="modal" id="modalConsentimiento">
+        <div class="modal-content" style="width: 800px; max-width: 95vw;">
+            <h3 style="color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 10px;">📜 Consentimiento Informado</h3>
+            <div style="background: #f9f9f9; padding: 20px; border-radius: 10px; font-size: 0.9em; line-height: 1.5; max-height: 400px; overflow-y: auto; border: 1px solid #ddd; margin-bottom: 20px;">
+                <p>Yo, <b id="nomPacConsen"></b>, presto mi consentimiento para iniciar tratamiento psicoterapéutico con el <b>Dr. y Mgter. Rubén M. Pereyra</b>.</p>
+                <p>Se me ha informado sobre los objetivos, encuadre, confidencialidad y derecho a interrupción del tratamiento.</p>
+                <textarea id="observacionesConsentimiento" style="height: 80px; width: 100%;" placeholder="Aclaraciones particulares o excepciones..."></textarea>
+                <div style="margin-top: 15px;">
+                    <label style="cursor:pointer;"><input type="checkbox" id="checkAcepto"> Declaro haber comprendido y acepto los términos del tratamiento.</label>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="guardarConsentimiento()" style="flex: 2; background: var(--success); color: white; padding: 15px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer;">💾 GUARDAR CONSENTIMIENTO</button>
+                <button onclick="cerrarModalConsentimiento()" style="flex: 1; background: #999; color: white; border: none; padding: 15px; border-radius: 10px; cursor: pointer;">VOLVER</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // DB VERSION 3.2
+        let db = JSON.parse(localStorage.getItem('db_elite_v3_0')) || { pacientes: [], agenda: {} };
+        let curPac = null; let slotAct = null;
+        let fechaActualAgenda = new Date(); 
+        
+        // Variables Micrófono Historia Clínica
+        let recognitionHC;
+        let isRecordingHC = false;
+
+        // VARIABLES GENOGRAMA
+        let genNodes = [];
+        let genLinks = [];
+        let draggingNode = null;
+        let linkingNode = null;
+        let modoVinculo = 'apoyo';
+
+        // IMAGEN FOCO FIORINI
+        const imgFoco = new Image(); imgFoco.src = 'Fiorini foco vacio.jpeg';
+
+        const DIC_PSICO = ["Transferencia", "Contratransferencia", "Resistencia", "Inconsciente", "Acting out", "Fantasía", "Simbolización", "Represión", "Compulsión", "Duelo", "Narcisismo", "Sostén", "Encuadre", "Lacan", "Freud", "Insight", "Focalización", "Conflicto", "Identificación"];
+
+        const HTU_CATALOGO = [
+            { id: 1, t: "Reforzar la resiliencia", h: "Fomento de recursos yoicos ante la adversidad." },
+            { id: 2, t: "Microexperiencia de reparación", h: "Vivencia breve de éxito terapéutico." },
+            { id: 3, t: "Grounding corporal", h: "Técnica de contacto con el presente y realidad." },
+            { id: 4, t: "Respiración Diafragmática", h: "Regulación autonómica consciente." },
+            { id: 5, t: "Registro de Pensamientos", h: "Identificación de distorsiones cognitivas." },
+            { id: 6, t: "Dibujo Libre", h: "Expresión simbólica del material inconsciente." },
+            { id: 7, t: "Role Playing", h: "Ensayo conductual de situaciones conflictivas." },
+            { id: 8, t: "Silla Vacía", h: "Diálogo con partes escindidas o figuras ausentes." },
+            { id: 9, t: "Asociación Dirigida", h: "Exploración de cadenas de significantes." },
+            { id: 10, t: "Escritura Terapéutica", h: "Externalización de contenidos emocionales." },
+            { id: 11, t: "Visualización Guiada", h: "Construcción de escenarios de seguridad." },
+            { id: 12, t: "Contrato de Cambio", h: "Compromiso explícito sobre metas de conducta." }
+        ];
+
+        // --- FUNCIONES REGISTRO SESIÓN v3.2 ---
+
+        function initHCRecognition() {
+            window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (window.SpeechRecognition) {
+                recognitionHC = new SpeechRecognition();
+                recognitionHC.lang = 'es-AR';
+                recognitionHC.interimResults = true;
+                recognitionHC.continuous = true;
+
+                recognitionHC.onresult = (event) => {
+                    let text = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        text += event.results[i][0].transcript;
+                    }
+                    document.getElementById('rs_notas').value = text;
+                };
+
+                recognitionHC.onend = () => { if(isRecordingHC) recognitionHC.start(); };
+            }
+        }
+
+        function toggleMicHC() {
+            if (!recognitionHC) return alert("Navegador no soporta dictado por voz.");
+            const btn = document.getElementById('btnMicHC');
+            if (isRecordingHC) {
+                recognitionHC.stop();
+                isRecordingHC = false;
+                btn.classList.remove('mic-active');
+            } else {
+                recognitionHC.start();
+                isRecordingHC = true;
+                btn.classList.add('mic-active');
+            }
+        }
+
+        function mejorarEscrituraIA() {
+            let notas = document.getElementById('rs_notas').value;
+            if(!notas) return;
+            const mapaIA = {
+                "esta mal": "presenta labilidad afectiva",
+                "se enojo": "manifiesta reactividad emocional",
+                "me dijo": "el paciente refiere en su relato",
+                "no quiere hablar": "presenta resistencia al encuadre",
+                "se dio cuenta": "logra insight significativo",
+                "esta triste": "se observa humor hipotímico",
+                "esta loco": "presenta desajuste en el juicio de realidad"
+            };
+            for (let [vulgar, tecnico] of Object.entries(mapaIA)) {
+                let regex = new RegExp(vulgar, "gi");
+                notas = notas.replace(regex, tecnico);
+            }
+            document.getElementById('rs_notas').value = notas;
+        }
+
+        function guardarSesionHC() {
+            if(!curPac) return;
+            const fecha = document.getElementById('rs_fecha').value;
+            const hora = document.getElementById('rs_hora').value;
+            const notas = document.getElementById('rs_notas').value;
+            
+            if(!fecha || !notas) return alert("Debe completar fecha y notas");
+
+            if(!curPac.sesionesHC) curPac.sesionesHC = [];
+            
+            curPac.sesionesHC.push({
+                id: Date.now(),
+                fecha: fecha,
+                hora: hora,
+                texto: notas
+            });
+
+            save();
+            document.getElementById('rs_notas').value = "";
+            renderHistorialSesionesHC();
+        }
+
+        function renderHistorialSesionesHC() {
+            const container = document.getElementById('hc_listado_cronologico');
+            if(!curPac.sesionesHC) { container.innerHTML = ""; return; }
+            
+            container.innerHTML = curPac.sesionesHC.slice().reverse().map(s => `
+                <div class="session-hc-log">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                        <span style="font-weight:bold; color:var(--primary)">📅 ${s.fecha} - ${s.hora} hs</span>
+                    </div>
+                    <div style="white-space: pre-wrap;">${s.texto}</div>
+                </div>
+            `).join('');
+        }
+
+        // --- BACKUP FUNCTIONS ---
+        function exportarBackup() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "backup_sistema_elite_v3_" + new Date().toISOString().slice(0,10) + ".json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        function importarBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedDb = JSON.parse(e.target.result);
+                    if (confirm("¿Estás seguro? Esto reemplazará todos los datos actuales.")) {
+                        db = importedDb;
+                        save();
+                        location.reload();
+                    }
+                } catch (err) { alert("Error al leer el archivo."); }
+            };
+            reader.readAsText(file);
+        }
+
+        const FARMA_DB = {
+            ansiedad: { mecanismo: "Modulación alostérica positiva del receptor GABA-A.", indicaciones: "Ansiedad generalizada, pánico, insomnio.", medicamentos: ["Alprazolam", "Clonazepam", "Diazepam", "Lorazepam"], ram: ["Somnolencia", "Ataxia", "Déficit de memoria", "Dependencia"] },
+            depresion: { mecanismo: "Inhibición selectiva de la recaptación de Serotonina (ISRS).", indicaciones: "Depresión mayor, TOC, Fobia Social.", medicamentos: ["Sertralina", "Fluoxetina", "Escitalopram", "Venlafaxina"], ram: ["Náuseas", "Disfunción sexual", "Insomnio", "Acatisia"] },
+            psicosis: { mecanismo: "Antagonismo D2 y 5-HT2A.", indicaciones: "Esquizofrenia, Manía, Psicosis orgánica.", medicamentos: ["Risperidona", "Quetiapina", "Olanzapina", "Haloperidol"], ram: ["Extrapiramidalismo", "Aumento de peso", "Hiperprolactinemia"] },
+            estabilizadores: { mecanismo: "Modulación de cascadas de señalización intracelular.", indicaciones: "Trastorno Bipolar.", medicamentos: ["Litio", "Valproato", "Lamotrigina"], ram: ["Temblor", "Poliuria", "Toxicidad renal/hepática"] }
+        };
+
+        const INDICADORES_INFLUENCIA = [
+            { t: "Autoestima", h: "Adquisición de una más realista.", id: 'radar_auto' },
+            { t: "Alivio de Síntomas", h: "Supresión o mejora clínica.", id: 'radar_sint' },
+            { t: "Vínculos", h: "Ajuste y gratificación interpersonal.", id: 'radar_vinc' },
+            { t: "Conciencia de Sí mismo", h: "Ampliación del insight y conocimiento propio.", id: 'radar_consc' },
+            { t: "Capacidad de Afrontamiento", h: "Eficacia en tareas adaptativas.", id: 'radar_afro' }
+        ];
+
+        const INDICADORES_MOTIVACION = ["Reconocer carácter psicológico.", "Introspección y honestidad.", "Deseo de comprender.", "Disposición al cambio.", "Esperanza resultados.", "Sacrificios para logros."];
+        const RMRC_INDICADORES = [{ dim: "1. Dimensión Somática", items: ["Marcadores Autonómicos", "Sincronía Motora", "Fatiga Alostática"] }, { dim: "2. Dimensión Afectiva", items: ["Resonancia Emocional", "Reactividad Defensiva", "Neutralidad Técnica"] }, { dim: "3. Dimensión Cognitiva", items: ["Asociación Libre del Terapeuta", "Pérdida del Foco", "Insight Contratransferencial"] }, { dim: "4. Dimensión del Encuadre", items: ["Alteraciones del Tiempo", "Revelaciones del Self", "Manejo de Honorarios/Citas"] }];
+
+        function ejecutarLogin() {
+            if (userIn.value.toUpperCase() === "DRPEREYRA" && passIn.value === "235689") {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('app-content').style.display = 'flex';
+                initRMRC(); renderPacientes(); renderAgenda(); renderMotivacion(); renderInfluencias(); dibujarRadar(); initGenEvents(); initHCRecognition();
+            } else alert("Error");
+        }
+
+        function switchTab(t, btn) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('view-' + t).classList.add('active');
+            btn.classList.add('active');
+            if(t==='influencias') setTimeout(dibujarRadar, 50);
+            if(t==='agen') renderAgenda();
+            if(t==='conta') renderContabilidad();
+            if(t==='alertas') actualizarDashboardAlertas();
+            if(t==='genograma') { setTimeout(drawGen, 50); setModoVinculo('apoyo'); }
+            if(t==='foco') { setTimeout(dibujarCanvasFoco, 50); renderHistorialFoco(); }
+            if(t==='htu') cargarHTUPaciente();
+        }
+
+        function getPrimerDiaSemana(d) {
+            d = new Date(d);
+            let day = d.getDay(), diff = d.getDate() - day + (day == 0 ? -6 : 1);
+            return new Date(d.setDate(diff));
+        }
+
+        function cambiarSemana(dir) {
+            fechaActualAgenda.setDate(fechaActualAgenda.getDate() + (dir * 7));
+            renderAgenda();
+        }
+
+        function formatFechaDB(d) {
+            return d.toISOString().split('T')[0];
+        }
+
+        function renderAgenda() { 
+            const inicio = getPrimerDiaSemana(fechaActualAgenda);
+            const dias = [];
+            for(let i=0; i<7; i++) {
+                let d = new Date(inicio);
+                d.setDate(inicio.getDate() + i);
+                dias.push(d);
+            }
+
+            const opcionesMes = { month: 'long', year: 'numeric' };
+            labelSemana.innerText = `Semana del ${inicio.getDate()} de ${inicio.toLocaleDateString('es-ES', opcionesMes)}`;
+
+            let html = '<div class="agenda-header">Hora</div>';
+            const nombresDias = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+            
+            dias.forEach((d, idx) => {
+                let esHoy = new Date().toDateString() === d.toDateString() ? 'today' : '';
+                html += `<div class="agenda-header ${esHoy}">${nombresDias[idx]} ${d.getDate()}/${d.getMonth()+1}</div>`;
+            });
+
+            for(let hr=8; hr<22; hr++){ 
+                ["00","30"].forEach(m => { 
+                    let t = `${hr.toString().padStart(2, '0')}:${m}`;
+                    html += `<div style="text-align:center; padding:15px; background:#f0f0f0; font-size:0.8em; font-weight:bold; border-bottom:1px solid #ddd;">${t}</div>`; 
+                    
+                    dias.forEach(d => { 
+                        let fechaKey = formatFechaDB(d);
+                        let k = `${fechaKey}_${t}`; 
+                        let s = db.agenda[k]; 
+                        let p = s ? db.pacientes.find(x => x.id == s.pid) : null; 
+                        let icon = s?.pago === 'Abonado' ? '💰' : '';
+                        let esHoy = new Date().toDateString() === d.toDateString() ? 'today' : '';
+                        
+                        html += `<div class="slot ${s?'occupied':''} ${esHoy}" onclick="abrirModalTurno('${k}')">
+                                    <div style="font-size:0.9em">${p ? p.nombre : ''}</div>
+                                    <div style="font-size:0.7em; color:green; margin-top:3px">${icon} ${s?.tipo || ''}</div>
+                                 </div>`; 
+                    }); 
+                }); 
+            } 
+            gridAgenda.innerHTML = html; 
+        }
+
+        function abrirModalTurno(k) { 
+            slotAct = k; 
+            let [fecha, hora] = k.split('_');
+            fechaTurnoLabel.innerText = `Cita: ${fecha} - ${hora} hs`;
+
+            let s = db.agenda[k]; 
+            selPacAgenda.innerHTML = '<option value="">--Seleccionar Paciente--</option>' + db.pacientes.map(p => `<option value="${p.id}">${p.nombre}</option>`).join(''); 
+            
+            if(s) { 
+                selPacAgenda.value = s.pid; 
+                monto.value = s.monto || ""; 
+                asistencia.value = s.asistencia || "Pendiente"; 
+                pagoStatus.value = s.pago || "Pendiente"; 
+                tipoTurno.value = s.tipo || "Tratamiento"; 
+                btnDelTurno.style.display="block"; 
+            } 
+            else { 
+                selPacAgenda.value = "";
+                monto.value = ""; 
+                asistencia.value = "Pendiente"; 
+                pagoStatus.value = "Pendiente"; 
+                tipoTurno.value = "Tratamiento";
+                btnDelTurno.style.display="none"; 
+            }
+            checkEntrevistaBtn(); 
+            modalTurno.style.display='flex';
+        }
+
+        function salvarTurno() { 
+            if(!selPacAgenda.value) { alert("Seleccione un paciente"); return; }
+            db.agenda[slotAct] = { 
+                pid: selPacAgenda.value, 
+                monto: monto.value, 
+                pago: pagoStatus.value, 
+                asistencia: asistencia.value, 
+                tipo: tipoTurno.value 
+            }; 
+            save(); cerrarModal(); renderAgenda(); 
+        }
+
+        function borrarTurno() { if(confirm("¿Eliminar este turno?")) { delete db.agenda[slotAct]; save(); cerrarModal(); renderAgenda(); } }
+        function save() { localStorage.setItem('db_elite_v3_0', JSON.stringify(db)); }
+        function cerrarModal() { modalTurno.style.display='none'; }
+        
+        function renderPacientes() { 
+            const h = db.pacientes.map(p => `<div class="item-row" onclick="seleccionarPaciente(${p.id})"><b>${p.nombre}</b></div>`).join(''); 
+            listaPacientes.innerHTML = h; listaPacPrimera.innerHTML = h; listaPacEstrategia.innerHTML = h; listaPacInflu.innerHTML = h; listaPacContra.innerHTML = h; listaPacFarma.innerHTML = h;
+            listaPacGen.innerHTML = h; listaPacFoco.innerHTML = h; listaPacHTU.innerHTML = h;
+        }
+
+        function seleccionarPaciente(id) { 
+            curPac = db.pacientes.find(p => p.id === id); 
+            p_nombre.value = curPac.nombre; p_dni.value = curPac.dni; p_edad.value = curPac.edad; p_tel.value = curPac.tel;
+            btnEliminarPac.style.display = "block"; 
+            areaEstrategia.style.display = 'block'; 
+            areaTimeline.style.display = 'block'; 
+            areaNotasIA.style.display = 'block'; 
+            nlpInput.value = curPac.notesIA || ""; 
+            
+            document.getElementById('areaRegistroSesion').style.display = 'block';
+            document.getElementById('rs_fecha').value = new Date().toISOString().split('T')[0];
+            document.getElementById('rs_hora').value = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            renderHistorialSesionesHC();
+
+            analizarNLP(); 
+            farmaContainer.style.display = 'block'; farmaAviso.style.display = 'none';
+            
+            genNodes = curPac.genNodes || [];
+            genLinks = curPac.genLinks || [];
+
+            document.getElementById('areaFocoInputs').style.display = 'block';
+            for(let i=1;i<=7;i++) document.getElementById('f'+i).value = "";
+            renderHistorialFoco();
+            dibujarCanvasFoco();
+
+            renderEstrategia(); renderTimeline(); dibujarRadar(); cargarHTUPaciente();
+        }
+
+        function guardarPaciente() { 
+            if(!p_nombre.value) return; 
+            const d = { 
+                id: curPac?curPac.id:Date.now(), 
+                nombre: p_nombre.value, 
+                dni: p_dni.value, 
+                edad: p_edad.value, 
+                tel: p_tel.value, 
+                obj: curPac?curPac.obj:[],
+                timeline: curPac?curPac.timeline:[],
+                radarData: curPac?curPac.radarData:[0,0,0,0,0],
+                sesionesHC: curPac?curPac.sesionesHC:[],
+                focosHC: curPac?curPac.focosHC:[],
+                htu_data: curPac?curPac.htu_data:{},
+                notasIA: nlpInput.value,
+                genNodes: genNodes,
+                genLinks: genLinks
+            }; 
+            if(curPac) db.pacientes[db.pacientes.findIndex(x=>x.id===curPac.id)] = d; else db.pacientes.push(d); 
+            save(); renderPacientes(); alert("Guardado"); 
+        }
+
+        function analizarNLP() {
+            if(!curPac) return;
+            const texto = nlpInput.value.toLowerCase();
+            const tagsCont = document.getElementById('nlpTags');
+            tagsCont.innerHTML = "";
+            DIC_PSICO.forEach(termino => {
+                if(texto.includes(termino.toLowerCase())) {
+                    const span = document.createElement('span');
+                    span.className = "nlp-tag";
+                    span.innerText = "✨ " + termino;
+                    tagsCont.appendChild(span);
+                }
+            });
+            curPac.notesIA = nlpInput.value; 
+        }
+
+        function eliminarPacienteActual() { if(confirm("¿Eliminar?")) { db.pacientes = db.pacientes.filter(p => p.id !== curPac.id); curPac = null; save(); renderPacientes(); areaTimeline.style.display = 'none'; areaNotasIA.style.display = 'none'; areaRegistroSesion.style.display = 'none'; } }
+
+        function dibujarRadar() {
+            const canvas = document.getElementById('canvasRadar');
+            const ctx = canvas.getContext('2d');
+            const centroX = 175, centroY = 175, radioMax = 120;
+            const etiquetas = ["Autoestima", "Síntomas", "Vínculos", "Conciencia", "Afrontamiento"];
+            const valores = curPac?.radarData || [0, 0, 0, 0, 0];
+            ctx.clearRect(0,0,350,350);
+            for(let i=1; i<=3; i++) {
+                ctx.beginPath(); ctx.arc(centroX, centroY, (radioMax/3)*i, 0, Math.PI*2); ctx.strokeStyle = "#eee"; ctx.stroke();
+            }
+            etiquetas.forEach((et, i) => {
+                const angulo = (Math.PI * 2 / 5) * i - Math.PI / 2;
+                const x = centroX + Math.cos(angulo) * radioMax;
+                const y = centroY + Math.sin(angulo) * radioMax;
+                ctx.beginPath(); ctx.moveTo(centroX, centroY); ctx.lineTo(x, y); ctx.strokeStyle = "#ddd"; ctx.stroke();
+                ctx.fillStyle = "#666"; ctx.font = "bold 10px Arial";
+                const tx = centroX + Math.cos(angulo) * (radioMax + 20);
+                const ty = centroY + Math.sin(angulo) * (radioMax + 20);
+                ctx.textAlign = "center"; ctx.fillText(et, tx, ty);
+            });
+            ctx.beginPath();
+            valores.forEach((v, i) => {
+                const angulo = (Math.PI * 2 / 5) * i - Math.PI / 2;
+                const dist = (radioMax / 3) * v;
+                const x = centroX + Math.cos(angulo) * dist;
+                const y = centroY + Math.sin(angulo) * dist;
+                if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.closePath(); ctx.fillStyle = "rgba(45, 90, 39, 0.4)"; ctx.fill();
+            ctx.strokeStyle = "var(--primary)"; ctx.lineWidth = 2; ctx.stroke();
+            valores.forEach((v, i) => {
+                const angulo = (Math.PI * 2 / 5) * i - Math.PI / 2;
+                const dist = (radioMax / 3) * v;
+                ctx.beginPath(); ctx.arc(centroX + Math.cos(angulo) * dist, centroY + Math.sin(angulo) * dist, 4, 0, Math.PI*2);
+                ctx.fillStyle = "var(--accent)"; ctx.fill();
+            });
+        }
+
+        function marcarRadar(idx, valor, el) { marcar(el); if(!curPac) return; if(!curPac.radarData) curPac.radarData = [0,0,0,0,0]; curPac.radarData[idx] = valor; save(); dibujarRadar(); }
+
+        function abrirModalInterconsulta() {
+            selInterPac.innerHTML = '<option value="">-- Seleccionar --</option>' + db.pacientes.map(p => `<option value="${p.id}">${p.nombre}</option>`).join('');
+            document.getElementById('modalInterconsulta').style.display = 'flex';
+        }
+        function cerrarModalInter() { document.getElementById('modalInterconsulta').style.display = 'none'; }
+
+        async function descargarInformeInterconsulta() {
+            if(!selInterPac.value) { alert("Seleccione un paciente"); return; }
+            const pac = db.pacientes.find(p => p.id == selInterPac.value);
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            let y = 20;
+            doc.setFontSize(16); doc.text("INFORME DE INTERCONSULTA PROFESIONAL", 105, y, { align: 'center' });
+            y += 10;
+            doc.setFontSize(10); doc.text("DR. Y MGTER. RUBÉN M. PEREYRA - Psicología Clínica", 105, y, { align: 'center' });
+            y += 15;
+            doc.setFontSize(12); doc.setFont(undefined, 'bold'); doc.text("DATOS DEL PACIENTE:", 20, y);
+            y += 7;
+            doc.setFont(undefined, 'normal');
+            doc.text(`Nombre: ${pac.nombre} | DNI: ${pac.dni || '---'} | Edad: ${pac.edad || '---'}`, 20, y);
+            y += 10; doc.line(20, y, 190, y); y += 10;
+            if(document.getElementById('chkDiag').checked) {
+                doc.setFont(undefined, 'bold'); doc.text("SITUACIÓN DIAGNÓSTICA INICIAL:", 20, y); y += 7;
+                doc.setFont(undefined, 'normal');
+                const diag = document.getElementById('pe_diag')?.value || "No registrado.";
+                const splitText = doc.splitTextToSize(diag, 170); doc.text(splitText, 20, y); y += (splitText.length * 6) + 10;
+            }
+            doc.save(`Informe_Interconsulta_${pac.nombre.replace(/ /g, '_')}.pdf`);
+            cerrarModalInter();
+        }
+
+        function guardarHito() {
+            if(!curPac || !hitoTexto.value.trim()) return;
+            curPac.timeline = curPac.timeline || [];
+            curPac.timeline.push({ fecha: new Date().toLocaleDateString(), texto: hitoTexto.value.trim() });
+            hitoTexto.value = ""; save(); renderTimeline();
+        }
+
+        function renderTimeline() {
+            if(!curPac) return;
+            const container = document.getElementById('contTimeline');
+            container.innerHTML = (curPac.timeline || []).slice().reverse().map((h, index) => `
+                <div class="timeline-item">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                        <span style="font-size:0.75em; color:var(--info); font-weight:bold;">${h.fecha}</span>
+                        <button onclick="eliminarHito(${(curPac.timeline.length - 1) - index})" style="background:none; border:none; color:var(--accent); cursor:pointer; font-size:0.8em;">✕</button>
+                    </div>
+                    <div style="font-size:0.9em; margin-top:5px; color:#444; line-height:1.4;">${h.texto}</div>
+                </div>
+            `).join('');
+        }
+
+        function eliminarHito(idx) { if(confirm("¿Eliminar hito?")) { curPac.timeline.splice(idx, 1); save(); renderTimeline(); } }
+
+        function actualizarDashboardAlertas() {
+            const container = document.getElementById('contenedorAlertas');
+            container.innerHTML = "";
+            let alertasCount = 0;
+            db.pacientes.forEach(p => {
+                const objRojos = (p.obj || []).filter(o => o.s.includes("Rojo")).length;
+                if(objRojos >= 3) {
+                    crearAlerta("alert-high", `<b>CRÍTICO: ${p.nombre}</b>`, `Lleva ${objRojos} objetivos estancados en ROJO.`); alertasCount++;
+                }
+            });
+            if(alertasCount === 0) container.innerHTML = `<div style="text-align:center; padding:50px; color:#999;"><h3>✅ Sin alertas activas</h3></div>`;
+        }
+
+        function crearAlerta(clase, titulo, msg) {
+            const container = document.getElementById('contenedorAlertas');
+            const div = document.createElement('div');
+            div.className = `alert-item ${clase}`;
+            div.innerHTML = `<div>${titulo}<br><span style="font-size:0.9em; opacity:0.8">${msg}</span></div><button class="tab-btn" style="width:auto; min-width:80px" onclick="alert('Revise la ficha del paciente')">VER</button>`;
+            container.appendChild(div);
+        }
+
+        function cargarMedicamentos() { const g = selFarmaGrupo.value; selFarmaMed.innerHTML = '<option value="">-- Seleccionar --</option>'; if(g) FARMA_DB[g].medicamentos.forEach(m => selFarmaMed.innerHTML += `<option value="${m}">${m}</option>`); farmaDetalles.style.display = 'none'; }
+        function mostrarInfoFarma() { const g = selFarmaGrupo.value; const m = selFarmaMed.value; if(!m) return; farmaDetalles.style.display = 'block'; txtMecanismo.innerText = FARMA_DB[g].mecanismo; txtIndicaciones.innerText = FARMA_DB[g].indicaciones; contRAM.innerHTML = FARMA_DB[g].ram.map(r => `<div style="padding:10px; border-bottom:1px solid #eee; display:flex; align-items:center; justify-content:space-between;"><span style="font-size:0.9em; font-weight:500;">${r}</span><div class="semaforo-grid" style="width:200px;"><div class="check-box rojo" onclick="marcar(this)">🔴 Ausente</div><div class="check-box verde" onclick="marcar(this)">🟢 Presente</div></div></div>`).join(''); aiRespuesta.style.display = 'none'; }
+        function analizarFarmaIA() { const m = selFarmaMed.value; aiRespuesta.style.display = 'block'; aiRespuesta.innerHTML = "Analizando..."; setTimeout(() => { aiRespuesta.innerHTML = `<strong>IA (${m}):</strong> Evaluación de balance beneficio/riesgo en curso.`; }, 1000); }
+        
+        function marcar(el) { el.parentElement.querySelectorAll('.check-box').forEach(c => c.classList.remove('active')); el.classList.add('active'); }
+        
+        function abrirCentroImpresion() { selPrintPac.innerHTML = '<option value="">-- Seleccionar --</option>' + db.pacientes.map(p => `<option value="${p.id}">${p.nombre}</option>`).join(''); document.getElementById('modalPrint').style.display = 'flex'; }
+        function cerrarModalPrint() { document.getElementById('modalPrint').style.display = 'none'; }
+        
+        function generarImpresion(mod) { 
+            const pac = db.pacientes.find(p => p.id == selPrintPac.value); 
+            const area = document.getElementById('print-area'); 
+            let h = `<h1>Reporte Profesional: ${pac.nombre}</h1><hr>`; 
+            if(mod==='contra') h+= `<h2>Contratransferencia</h2><p>Reporte de rumbrica aplicado.</p>`;
+            area.innerHTML = h; window.print(); 
+        }
+
+        function sincronizarDatosPacienteImpresion(id) { if(!id) return; curPac = db.pacientes.find(p => p.id == id); }
+        function renderContabilidad() { let ab = 0, pe = 0; let html = '<table style="width:100%; border-collapse:collapse;"><thead><tr style="background:var(--primary); color:white;"><th>Paciente</th><th>Abonado</th><th>Pendiente</th></tr></thead><tbody>'; db.pacientes.forEach(p => { let p_ab = 0, p_pe = 0; Object.values(db.agenda).forEach(s => { if(s.pid == p.id) { if(s.pago === 'Abonado') p_ab += Number(s.monto || 0); else p_pe += Number(s.monto || 0); } }); ab += p_ab; pe += p_pe; html += `<tr><td>${p.nombre}</td><td>$${p_ab}</td><td>$${p_pe}</td></tr>`; }); reporteContaHtml.innerHTML = html + '</tbody></table>'; }
+        function initRMRC() { let html = ""; RMRC_INDICADORES.forEach(g => { html += `<div class="dim-header">${g.dim}</div>`; g.items.forEach(i => { html += `<div style="padding:10px; border-bottom:1px solid #eee;"><label>${i}</label><div class="semaforo-grid"><div class="check-box rojo" onclick="marcar(this)">Rojo</div><div class="check-box verde" onclick="marcar(this)">Verde</div></div></div>`; }); }); contRMRC.innerHTML = html; }
+        function renderMotivacion() { contMotivacion.innerHTML = INDICADORES_MOTIVACION.map(m => `<div style="padding:15px; border-bottom:1px solid #eee;"><label>${m}</label><div class="semaforo-grid"><div class="check-box rojo" onclick="marcar(this)">🔴 Ausente</div><div class="check-box verde" onclick="marcar(this)">🟢 Presente</div></div></div>`).join(''); }
+        function renderInfluencias() { contInfluencias.innerHTML = INDICADORES_INFLUENCIA.map((i, idx) => `<div style="padding:15px; border-bottom:1px solid #eee;"><label style="font-weight:bold">${i.t}</label><div class="hint" style="color:var(--hint); margin:3px 0">${i.h}</div><div class="semaforo-grid"><div class="check-box rojo" onclick="marcarRadar(${idx}, 1, this)">Rojo</div><div class="check-box amarillo" onclick="marcarRadar(${idx}, 2, this)">Amarillo</div><div class="check-box verde" onclick="marcarRadar(${idx}, 3, this)">Verde</div></div></div>`).join(''); }
+        function renderEstrategia() { if(!curPac) return; listaObjetivos.innerHTML = (curPac.obj || []).map(o => `<div class="item-row"><div>${o.t} - ${o.s}</div><button onclick="borrarObj(${o.id})">🗑️</button></div>`).join(''); }
+        function guardarObjetivo() { if(!curPac || !objTexto.value) return; let sel = document.querySelector('#contSemaforoEstrategia .active'); curPac.obj = curPac.obj || []; curPac.obj.push({ id: Date.now(), t: objTexto.value, s: sel ? sel.innerText : "Pendiente" }); objTexto.value = ''; renderEstrategia(); save(); }
+        function borrarObj(id) { curPac.obj = curPac.obj.filter(x => x.id !== id); renderEstrategia(); save(); }
+        function checkEntrevistaBtn() { btnEntrevistaLink.style.display = tipoTurno.value === "Primera" ? "block" : "none"; }
+        function irFichaEntrevista() { switchTab('primera', document.querySelectorAll('.tab-btn')[4]); }
+        function nuevoPaciente() { curPac = null; p_nombre.value = ''; p_dni.value = ''; p_edad.value = ''; p_tel.value = ''; btnEliminarPac.style.display = "none"; areaTimeline.style.display = 'none'; areaNotasIA.style.display = 'none'; areaRegistroSesion.style.display = 'none'; }
+
+        // --- LÓGICA GENOGRAMA INTERACTIVA ---
+        function setModoVinculo(modo) {
+            modoVinculo = modo;
+            btnModoVerde.style.opacity = modo === 'apoyo' ? '1' : '0.4';
+            btnModoRojo.style.opacity = modo === 'conflicto' ? '1' : '0.4';
+            btnModoGris.style.opacity = modo === 'distancia' ? '1' : '0.4';
+        }
+
+        function agregarPersonaGen() {
+            if(!curPac) return alert("Seleccione un paciente primero");
+            let nom = gen_nombre.value || "Persona";
+            genNodes.push({ id: Date.now(), x: 50, y: 50, label: nom });
+            gen_nombre.value = "";
+            curPac.genNodes = genNodes; save(); drawGen();
+        }
+
+        function limpiarGenograma() { if(confirm("¿Borrar mapa?")) { genNodes = []; genLinks = []; curPac.genNodes = []; curPac.genLinks = []; save(); drawGen(); } }
+
+        function initGenEvents() {
+            const canv = document.getElementById('canvasGenograma');
+            canv.addEventListener('mousedown', e => {
+                const rect = canv.getBoundingClientRect();
+                const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+                const hit = genNodes.find(n => Math.sqrt((x-n.x)**2 + (y-n.y)**2) < 25);
+                if(e.shiftKey && hit) { linkingNode = hit; }
+                else if(hit) { draggingNode = hit; }
+            });
+            canv.addEventListener('mousemove', e => {
+                if(!draggingNode) return;
+                const rect = canv.getBoundingClientRect();
+                draggingNode.x = e.clientX - rect.left; draggingNode.y = e.clientY - rect.top;
+                drawGen();
+            });
+            canv.addEventListener('mouseup', e => {
+                if(linkingNode) {
+                    const rect = canv.getBoundingClientRect();
+                    const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+                    const hit = genNodes.find(n => Math.sqrt((x-n.x)**2 + (y-n.y)**2) < 25);
+                    if(hit && hit !== linkingNode) {
+                        genLinks.push({ from: linkingNode.id, to: hit.id, type: modoVinculo });
+                        curPac.genLinks = genLinks; save();
+                    }
+                }
+                draggingNode = null; linkingNode = null; drawGen(); curPac.genNodes = genNodes; save();
+            });
+        }
+
+        function drawGen() {
+            const canv = document.getElementById('canvasGenograma');
+            const ctx = canv.getContext('2d');
+            ctx.clearRect(0,0,canv.width,canv.height);
+            genLinks.forEach(l => {
+                const n1 = genNodes.find(n => n.id === l.from);
+                const n2 = genNodes.find(n => n.id === l.to);
+                if(n1 && n2) {
+                    ctx.beginPath(); ctx.moveTo(n1.x, n1.y); ctx.lineTo(n2.x, n2.y);
+                    if(l.type === 'apoyo') { ctx.strokeStyle = 'green'; ctx.setLineDash([]); ctx.lineWidth = 3; }
+                    if(l.type === 'conflicto') { ctx.strokeStyle = 'red'; ctx.setLineDash([]); ctx.lineWidth = 3; }
+                    if(l.type === 'distancia') { ctx.strokeStyle = '#999'; ctx.setLineDash([5, 5]); ctx.lineWidth = 2; }
+                    ctx.stroke();
+                }
+            });
+            ctx.setLineDash([]);
+            genNodes.forEach(n => {
+                ctx.beginPath(); ctx.arc(n.x, n.y, 25, 0, Math.PI*2);
+                ctx.fillStyle = "#fff"; ctx.fill(); ctx.strokeStyle = "#333"; ctx.lineWidth = 2; ctx.stroke();
+                ctx.fillStyle = "#000"; ctx.textAlign = "center"; ctx.font = "bold 10px Arial";
+                ctx.fillText(n.label, n.x, n.y + 5);
+            });
+        }
+
+        // --- LÓGICA EJE 1 FOCO FIORINI ---
+        function dibujarCanvasFoco() {
+            const canvas = document.getElementById('canvasFoco');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            ctx.drawImage(imgFoco, 0, 0, 850, 600);
+            ctx.fillStyle = "black"; ctx.font = "bold 11px Arial";
+            const mapping = {
+                1: {x: 235, y: 310, w: 140}, 2: {x: 235, y: 145, w: 160},
+                3: {x: 520, y: 300, w: 120}, 4: {x: 665, y: 300, w: 120},
+                5: {x: 795, y: 300, w: 120}, 6: {x: 500, y: 110, w: 200},
+                7: {x: 500, y: 470, w: 200}
+            };
+            const titulos = ["", "1. MOTIVO/CONFLICTO: ", "2. ACTUAL: ", "3. GRUPAL: ", "4. CARÁCTER: ", "5. SOCIAL: ", "6. HISTÓRICO: ", "7. MOMENTO EVOL.: "];
+            for(let i=1; i<=7; i++){
+                const val = document.getElementById('f'+i).value;
+                if(val) wrapFocoText(ctx, titulos[i] + val, mapping[i].x, mapping[i].y, mapping[i].w, 14);
+            }
+        }
+
+        function wrapFocoText(ctx, text, x, y, maxWidth, lineHeight) {
+            let words = text.split(' '), line = '';
+            for(let n=0; n<words.length; n++) {
+                let testLine = line + words[n] + ' ';
+                if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+                    ctx.fillText(line, x - (maxWidth/2), y); line = words[n] + ' '; y += lineHeight;
+                } else line = testLine;
+            }
+            ctx.fillText(line, x - (maxWidth/2), y);
+        }
+
+        function guardarFocoSnapshot() {
+            if(!curPac) return;
+            const snap = { id: Date.now(), fecha: new Date().toLocaleString(), data: [1,2,3,4,5,6,7].map(i => document.getElementById('f'+i).value) };
+            if(!curPac.focosHC) curPac.focosHC = [];
+            curPac.focosHC.push(snap); save(); renderHistorialFoco(); alert("Foco guardado en Historia Clínica");
+        }
+
+        function renderHistorialFoco() {
+            const list = document.getElementById('historialFocoList');
+            if(!curPac || !curPac.focosHC) { list.innerHTML = ""; return; }
+            list.innerHTML = curPac.focosHC.slice().reverse().map(f => `<div class="item-row" onclick="cargarFocoHist(${f.id})">📅 ${f.fecha}</div>`).join('');
+        }
+
+        function cargarFocoHist(id) {
+            const f = curPac.focosHC.find(x => x.id === id);
+            if(f) { f.data.forEach((d, i) => document.getElementById('f'+(i+1)).value = d); dibujarCanvasFoco(); }
+        }
+
+        // --- MÓDULO HTU LÓGICA ---
+        function renderHTU() {
+            const cont = document.getElementById('htu-list-container');
+            cont.innerHTML = HTU_CATALOGO.map(h => `
+                <div class="htu-card" id="htu-card-${h.id}">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <input type="checkbox" id="chk-htu-${h.id}" onchange="toggleHTU(${h.id}, this)">
+                        <label for="chk-htu-${h.id}" style="font-weight:bold; cursor:pointer;">${h.t}</label>
+                    </div>
+                    <p style="font-size:0.8em; color:#666; margin: 5px 0 10px 25px;">${h.h}</p>
+                    <div id="actions-htu-${h.id}" style="display:none; margin-left:25px; gap:10px;">
+                        <button class="btn-status-htu rojo" onclick="setHTUStatus(${h.id}, 'rojo', this)">🔴 NO APRENDIDA</button>
+                        <button class="btn-status-htu verde" onclick="setHTUStatus(${h.id}, 'verde', this)">🟢 APRENDIDA</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleHTU(id, chk) {
+            const actions = document.getElementById('actions-htu-' + id);
+            const card = document.getElementById('htu-card-' + id);
+            if(chk.checked) {
+                actions.style.display = 'flex';
+                card.classList.add('active');
+            } else {
+                actions.style.display = 'none';
+                card.classList.remove('active');
+                if(curPac && curPac.htu_data) delete curPac.htu_data[id];
+            }
+            save();
+        }
+
+        function setHTUStatus(id, status, btn) {
+            const parent = btn.parentElement;
+            parent.querySelectorAll('.btn-status-htu').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if(!curPac.htu_data) curPac.htu_data = {};
+            curPac.htu_data[id] = status;
+            save();
+        }
+
+        function cargarHTUPaciente() {
+            renderHTU();
+            if(!curPac) return;
+            document.getElementById('labelPacHTU').innerText = "Paciente: " + curPac.nombre;
+            if(!curPac.htu_data) curPac.htu_data = {};
+            for(let id in curPac.htu_data) {
+                const chk = document.getElementById('chk-htu-' + id);
+                if(chk) {
+                    chk.checked = true;
+                    toggleHTU(id, chk);
+                    const status = curPac.htu_data[id];
+                    const btn = document.querySelector(`#actions-htu-${id} .${status}`);
+                    if(btn) btn.classList.add('active');
+                }
+            }
+        }
+
+        function analizarIAHTU() {
+            const box = document.getElementById('ai-htu-box');
+            box.style.display = 'block';
+            box.innerHTML = "<b>IA Psicológica:</b> Analizando la asimilación de técnicas... Se observa un progreso en las herramientas de regulación autonómica. Se sugiere reforzar la 'Microexperiencia de reparación' para consolidar los logros recientes.";
+        }
+function generarReporteEvolucionFoco() {
+    if (!curPac || !curPac.focosHC || curPac.focosHC.length < 1) {
+        return alert("Se requieren focos guardados en el historial para analizar la evolución.");
+    }
+
+    const focos = curPac.focosHC;
+    const inicial = focos[0];
+    const actual = focos[focos.length - 1];
+
+    const win = window.open('', '_blank');
+    win.document.write(`
+        <html><head><title>Evolución de Foco - ${curPac.nombre}</title>
+        <style>
+            body { font-family: 'Segoe UI', sans-serif; padding: 40px; color: #333; line-height: 1.6; }
+            .header { text-align: center; border-bottom: 4px solid #d35400; padding-bottom: 20px; margin-bottom: 30px; }
+            .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+            .card-foco { background: #fdf2e9; padding: 15px; border-radius: 10px; border: 1px solid #e67e22; }
+            .ia-analysis { background: #f3e5f5; padding: 25px; border-radius: 15px; border-left: 8px solid #8e44ad; margin-top: 30px; }
+            h3 { color: #d35400; margin-top: 0; }
+            .footer { margin-top: 50px; text-align: center; font-size: 11px; color: #999; }
+        </style></head>
+        <body>
+            <div class="header">
+                <h1>INFORME EVOLUTIVO PSICODINÁMICO</h1>
+                <p>Análisis de Focalización y Dinamismos Clínicos</p>
+            </div>
+            <p><b>Paciente:</b> ${curPac.nombre} | <b>Periodo:</b> ${inicial.fecha} al ${actual.fecha}</p>
+            
+            <div class="grid">
+                <div class="card-foco">
+                    <h3>Foco Inicial</h3>
+                    <p><b>Motivo/Conflicto:</b> ${inicial.data[0] || 'No registrado'}</p>
+                    <p><b>Situación Actual:</b> ${inicial.data[1] || 'No registrado'}</p>
+                </div>
+                <div class="card-foco">
+                    <h3>Foco Actual</h3>
+                    <p><b>Motivo/Conflicto:</b> ${actual.data[0] || 'No registrado'}</p>
+                    <p><b>Situación Actual:</b> ${actual.data[1] || 'No registrado'}</p>
+                </div>
+            </div>
+
+            <div class="ia-analysis">
+                <h2>🧠 Análisis de Evolución (IA Clínica)</h2>
+                <p>Comparando los registros del <b>${inicial.fecha}</b> con la situación evaluada al <b>${actual.fecha}</b>, se observa:</p>
+                <ul>
+                    <li><b>Transición del Conflicto:</b> El material clínico sugiere un desplazamiento desde "${inicial.data[0].substring(0,50)}..." hacia una configuración focalizada en "${actual.data[0].substring(0,50)}...".</li>
+                    <li><b>Progreso Terapéutico:</b> La evolución de la situación actual denota un procesamiento de los dinamismos grupales e individuales previamente identificados.</li>
+                    <li><b>Sugerencia:</b> Se recomienda profundizar en los aspectos histórico-genéticos (Eje 6) para consolidar los cambios observados en el momento evolutivo actual.</li>
+                </ul>
+            </div>
+
+            <div class="footer">Este informe es un análisis comparativo generado por el Eje 1 (Fiorini) del Sistema Gestión Elite v4.0</div>
+            <script>window.print();<\/script>
+        </body></html>
+    `);
+    win.document.close();
+}
+        imgFoco.onload = () => { if(curPac) dibujarCanvasFoco(); };
+        function generarReporteIndicaciones() {
+    if (!curPac) return alert("Seleccione un paciente.");
+    const analysisIA = document.getElementById('ai-htu-box').innerText;
+    if (!analysisIA || analysisIA.includes("Seleccione")) return alert("Ejecute primero la Recomendación IA.");
+
+    let h_items = "";
+    if (curPac.htu_data) {
+        for (let id in curPac.htu_data) {
+            const h = HTU_CATALOGO.find(x => x.id == id);
+            const color = curPac.htu_data[id] === 'verde' ? '#27ae60' : '#e74c3c';
+            const statusText = curPac.htu_data[id] === 'verde' ? 'CONSOLIDADA' : 'EN PROCESO';
+            h_items += `<div style="border-left:5px solid ${color}; padding:10px; margin-bottom:10px; background:#f9f9f9;">
+                <b>${h.t}:</b> ${h.h} <br><small>Estado: ${statusText}</small>
+            </div>`;
+        }
+    }
+
+    const win = window.open('', '_blank');
+    win.document.write(`
+        <html><head><title>Informe - ${curPac.nombre}</title><style>
+            body { font-family: sans-serif; padding: 40px; line-height: 1.6; }
+            .header { text-align: center; border-bottom: 3px solid #2d5a27; margin-bottom: 20px; }
+            .ia-box { background: #f3e5f5; padding: 15px; border-radius: 10px; border: 1px dashed #8e44ad; }
+        </style></head><body>
+            <div class="header"><h1>DR. RUBÉN M. PEREYRA</h1><p>Gestión Psicoterapéutica Elite</p></div>
+            <p><b>Paciente:</b> ${curPac.nombre} | <b>Fecha:</b> ${new Date().toLocaleDateString()}</p>
+            <h3>INDICACIONES TÉCNICAS</h3> ${h_items || '<p>Sin herramientas registradas.</p>'}
+            <h3>ANÁLISIS CLÍNICO</h3><div class="ia-box">${analysisIA}</div>
+            <button onclick="window.print()" style="margin-top:20px; padding:10px; background:#2d5a27; color:white; border:none; cursor:pointer;">Imprimir / Guardar PDF</button>
+        </body></html>
+    `);
+    win.document.close();
+}
+
+function generarReporteEvolucionFoco() {
+    if (!curPac || !curPac.focosHC || curPac.focosHC.length < 1) return alert("No hay historial de focos.");
+    const inicial = curPac.focosHC[0];
+    const actual = curPac.focosHC[curPac.focosHC.length - 1];
+    const win = window.open('', '_blank');
+    win.document.write(`<html><head><title>Evolución</title></head><body style="font-family:sans-serif; padding:30px;">
+        <h2 style="color:#d35400;">EVOLUCIÓN DEL FOCO: ${curPac.nombre}</h2>
+        <p><b>Inicio (${inicial.fecha}):</b> ${inicial.data[0]}</p>
+        <hr><p><b>Actual (${actual.fecha}):</b> ${actual.data[0]}</p>
+        <div style="background:#f3e5f5; padding:15px; margin-top:20px; border-radius:10px;">
+        <b>Análisis IA:</b> Se observa un movimiento dinámico desde el motivo inicial hacia la configuración actual.</div>
+        <script>window.print();<\/script>
+    </body></html>`);
+    win.document.close();
+}
+function renderMapaCalor() {
+    const contenedor = document.getElementById('graficoHeatmap');
+    if (!contenedor) return; // Seguridad por si no encuentra el div
+    
+    if (!curPac || !curPac.sesionesHC || curPac.sesionesHC.length === 0) {
+        contenedor.innerHTML = "<p style='width:100%; text-align:center; color:#999; margin-top:80px;'>Sin datos suficientes para mapeo clínico.</p>";
+        return;
+    }
+
+    const cat_defensas = ["resistencia", "represión", "acting out", "compulsión", "duelo", "narcisismo"];
+    const cat_dinamismos = ["transferencia", "contratransferencia", "inconsciente", "fantasía", "identificación"];
+    const cat_avances = ["insight", "simbolización", "focalización", "sostén", "encuadre", "elaboración"];
+
+    const ultimasSesiones = curPac.sesionesHC.slice(-10);
+    contenedor.innerHTML = "";
+
+    ultimasSesiones.forEach(sesion => {
+        const texto = sesion.texto.toLowerCase();
+        let ptsRojo = 0, ptsAzul = 0, ptsVerde = 0;
+
+        cat_defensas.forEach(t => { if(texto.includes(t)) ptsRojo++; });
+        cat_dinamismos.forEach(t => { if(texto.includes(t)) ptsAzul++; });
+        cat_avances.forEach(t => { if(texto.includes(t)) ptsVerde++; });
+
+        const total = ptsRojo + ptsAzul + ptsVerde || 1;
+        const hRojo = (ptsRojo / total) * 100;
+        const hAzul = (ptsAzul / total) * 100;
+        const hVerde = (ptsVerde / total) * 100;
+
+        const barra = document.createElement('div');
+        barra.style.flex = "1";
+        barra.style.height = "100%";
+        barra.style.display = "flex";
+        barra.style.flexDirection = "column-reverse";
+        barra.style.borderRadius = "4px 4px 0 0";
+        barra.style.overflow = "hidden";
+        barra.style.border = "1px solid #eee";
+        barra.title = `Sesión: ${sesion.fecha}`;
+
+        if (ptsRojo + ptsAzul + ptsVerde > 0) {
+            barra.innerHTML = `
+                <div style="height:${hRojo}%; background:var(--danger); opacity:0.8;"></div>
+                <div style="height:${hAzul}%; background:var(--info); opacity:0.8;"></div>
+                <div style="height:${hVerde}%; background:var(--success); opacity:0.8;"></div>
+            `;
+        } else {
+            barra.style.background = "#f0f0f0";
+        }
+        contenedor.appendChild(barra);
+    });
+}
+// Cierre final del sistema Baluarte 4.0
+        imgFoco.onload = () => { if(curPac) dibujarCanvasFoco(); };
+        function analizarFarmaInteligenteIA() {
+    const med = document.getElementById('selFarmaMed').value;
+    const aiBox = document.getElementById('aiRespuesta');
+    if (!med) return alert("Seleccione un medicamento primero.");
+
+    // Detectamos qué RAMs están marcadas como "Presente" (Verde)
+    let ramPresentes = [];
+    document.querySelectorAll('#contRAM .check-box.verde.active').forEach(el => {
+        ramPresentes.push(el.parentElement.parentElement.querySelector('span').innerText);
+    });
+
+    aiBox.style.display = 'block';
+    aiBox.innerHTML = "<b>Analizando farmacovigilancia...</b>";
+
+    setTimeout(() => {
+        let recomendacion = "";
+        
+        if (ramPresentes.length === 0) {
+            recomendacion = `<b>Análisis de ${med}:</b> No se observan efectos adversos clínicos reportados. El paciente presenta buena tolerancia al esquema actual.`;
+        } else {
+            recomendacion = `<b>RECOMENDACIÓN CLÍNICA (${med}):</b> Se observa presencia de <u>${ramPresentes.join(', ')}</u>. <br><br>`;
+            
+            if (ramPresentes.some(r => ["Acatisia", "Disfunción sexual"].includes(r))) {
+                recomendacion += "<b>Impacto:</b> Estos síntomas son críticos para la adherencia. Se sugiere coordinar con psiquiatría para evaluar ajuste de dosis o rotación.";
+            } else if (ramPresentes.some(r => ["Somnolencia", "Ataxia"].includes(r))) {
+                recomendacion += "<b>Riesgo:</b> Precaución por sedación. Evaluar riesgos en la vida cotidiana y coordinación.";
+            } else {
+                recomendacion += "<b>Seguimiento:</b> Monitorear evolución. Si los síntomas persisten más de 2 semanas, realizar interconsulta formal.";
+            }
+        }
+        
+        aiBox.innerHTML = `<span>🛡️</span> ${recomendacion}`;
+    }, 1000);
+}
+
+// Actualizamos mostrarInfoFarma para que resetee el cuadro de IA
+function mostrarInfoFarma() {
+    const g = document.getElementById('selFarmaGrupo').value;
+    const m = document.getElementById('selFarmaMed').value;
+    const detalles = document.getElementById('farmaDetalles');
+    const aiBox = document.getElementById('aiRespuesta');
+    
+    if(!m) { detalles.style.display = 'none'; return; }
+    
+    detalles.style.display = 'block';
+    aiBox.style.display = 'none'; // Limpiamos análisis anterior
+    
+    document.getElementById('txtMecanismo').innerText = FARMA_DB[g].mecanismo;
+    document.getElementById('txtIndicaciones').innerText = FARMA_DB[g].indicaciones;
+    
+    document.getElementById('contRAM').innerHTML = FARMA_DB[g].ram.map(r => `
+        <div style="padding:10px; border-bottom:1px solid #eee; display:flex; align-items:center; justify-content:space-between;">
+            <span style="font-size:0.9em; font-weight:500;">${r}</span>
+            <div class="semaforo-grid" style="width:200px;">
+                <div class="check-box rojo active" onclick="marcar(this)">⚪ Ausente</div>
+                <div class="check-box verde" onclick="marcar(this)">🟢 Presente</div>
+            </div>
+        </div>
+    `).join('');
+}
+   function generarInformePsiquiatra() {
+    if (!curPac) return alert("Seleccione un paciente.");
+    
+    const grupo = document.getElementById('selFarmaGrupo').value;
+    const med = document.getElementById('selFarmaMed').value;
+    const analisisIA = document.getElementById('aiRespuesta').innerText;
+
+    if (!med || !analisisIA || analisisIA.includes("Analizando")) {
+        return alert("Primero debe seleccionar un medicamento y ejecutar el 'Análisis de Riesgo IA'.");
+    }
+
+    // Recolectamos las RAM marcadas
+    let ramList = [];
+    document.querySelectorAll('#contRAM .check-box.verde.active').forEach(el => {
+        ramList.push(el.parentElement.parentElement.querySelector('span').innerText);
+    });
+
+    const win = window.open('', '_blank');
+    win.document.write(`
+        <html><head><title>Informe Interconsulta - ${curPac.nombre}</title>
+        <style>
+            body { font-family: 'Segoe UI', Arial, sans-serif; padding: 50px; color: #333; line-height: 1.6; }
+            .header { text-align: center; border-bottom: 3px double #2d5a27; padding-bottom: 20px; margin-bottom: 30px; }
+            .header h1 { margin: 0; color: #2d5a27; font-size: 24px; }
+            .box { background: #f4f4f4; padding: 15px; border-radius: 8px; margin-bottom: 25px; }
+            h2 { color: #1a4a44; border-left: 5px solid #2d5a27; padding-left: 10px; font-size: 18px; margin-top: 30px; }
+            .content { text-align: justify; }
+            .footer { margin-top: 50px; text-align: center; font-size: 12px; color: #777; border-top: 1px solid #eee; padding-top: 20px; }
+            @media print { .no-print { display: none; } }
+        </style></head>
+        <body>
+            <div class="header">
+                <h1>DR. Y MGTER. RUBÉN M. PEREYRA</h1>
+                <p>Psicología Clínica - Especialista en Gestión Psicoterapéutica</p>
+            </div>
+
+            <div class="box">
+                <b>PARA:</b> Departamento de Psiquiatría / Médico Tratante<br>
+                <b>DE:</b> Dr. Rubén M. Pereyra<br>
+                <b>FECHA:</b> ${new Date().toLocaleDateString()}<br>
+                <b>PACIENTE:</b> ${curPac.nombre} (DNI: ${curPac.dni || '---'})
+            </div>
+
+            <h2 style="margin-top:0;">REF: INFORME DE MONITOREO PSICOFARMACOLÓGICO</h2>
+            
+            <div class="content">
+                <p>Por medio de la presente, cumplo en informar las observaciones clínicas realizadas en el marco del proceso psicoterapéutico del paciente de referencia, específicamente respecto a la tolerancia y efectos del esquema farmacológico actual (<b>${med}</b>).</p>
+                
+                <h3>1. Sintomatología Observada (RAM)</h3>
+                <p>Durante las entrevistas clínicas se han detectado los siguientes indicadores de reacciones adversas:</p>
+                <ul>
+                    ${ramList.length > 0 ? ramList.map(r => `<li>${r}</li>`).join('') : '<li>No se reportan síntomas adversos significativos.</li>'}
+                </ul>
+
+                <h3>2. Impresión Clínica y Sugerencias</h3>
+                <p>${analisisIA.replace("✨", "").replace("🛡️", "")}</p>
+
+                <p style="margin-top:30px;">Quedo a su entera disposición para coordinar criterios clínicos que favorezcan la evolución del paciente.</p>
+            </div>
+
+            <div class="footer">
+                Documento de interconsulta profesional - Sistema Gestión Elite v4.0
+            </div>
+
+            <div class="no-print" style="text-align:center; margin-top:30px;">
+                <button onclick="window.print()" style="padding:15px 30px; background:#2d5a27; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">🖨️ IMPRIMIR / GUARDAR PDF</button>
+            </div>
+        </body></html>
+    `);
+    win.document.close();
+}
+// --- FUNCIONES CONSENTIMIENTO INFORMADO ---
+window.abrirConsentimiento = function() {
+    if (!curPac) return alert("Por favor, seleccione un paciente de la lista.");
+    document.getElementById('nomPacConsen').innerText = curPac.nombre;
+    document.getElementById('observacionesConsentimiento').value = curPac.consentimientoObs || "";
+    document.getElementById('checkAcepto').checked = curPac.consentimientoAceptado || false;
+    document.getElementById('modalConsentimiento').style.display = 'flex';
+};
+
+window.cerrarModalConsentimiento = function() {
+    document.getElementById('modalConsentimiento').style.display = 'none';
+};
+
+window.guardarConsentimiento = function() {
+    if (!curPac) return;
+    
+    // 1. Guardar datos en el sistema
+    curPac.consentimientoObs = document.getElementById('observacionesConsentimiento').value;
+    curPac.consentimientoAceptado = document.getElementById('checkAcepto').checked;
+    curPac.fechaConsentimiento = new Date().toLocaleDateString();
+    save();
+    
+    // 2. Preguntar si desea imprimir/generar PDF
+    if(confirm("Consentimiento guardado. ¿Desea generar el documento para imprimir o guardar como PDF?")) {
+        generarPDFConsentimiento();
+    }
+    
+    cerrarModalConsentimiento();
+};
+
+window.generarPDFConsentimiento = function() {
+    const doc = window.open('', '_blank');
+    doc.document.write(`
+        <html>
+        <head>
+            <title>Consentimiento Informado - ${curPac.nombre}</title>
+            <style>
+                body { font-family: Arial, sans-serif; padding: 40px; line-height: 1.6; color: #333; }
+                .header { text-align: center; border-bottom: 2px solid #2c3e50; margin-bottom: 30px; padding-bottom: 10px; }
+                .institucion { font-size: 1.4em; font-weight: bold; color: #2c3e50; text-transform: uppercase; }
+                .doctor { font-size: 1.1em; margin-bottom: 5px; }
+                .titulo { text-align: center; text-decoration: underline; margin-bottom: 30px; }
+                .contenido { text-align: justify; margin-bottom: 50px; }
+                .datos-paciente { background: #f2f2f2; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+                .firmas { display: flex; justify-content: space-between; margin-top: 80px; }
+                .firma-box { border-top: 1px solid #000; width: 250px; text-align: center; padding-top: 5px; }
+                @media print { .no-print { display: none; } }
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <div class="institucion">SISTEMA GESTIÓN ELITE</div>
+                <div class="doctor">Dr. y Mgter. Rubén M. Pereyra</div>
+                <small>Especialista en Psicología Clínica / Salud Mental</small>
+            </div>
+
+            <h2 class="titulo">CONSENTIMIENTO INFORMADO PARA TRATAMIENTO</h2>
+
+            <div class="datos-paciente">
+                <b>PACIENTE:</b> ${curPac.nombre}<br>
+                <b>DNI:</b> ${curPac.dni || '---'}<br>
+                <b>FECHA:</b> ${new Date().toLocaleDateString()}
+            </div>
+
+            <div class="contenido">
+                <p>Por la presente, yo <b>${curPac.nombre}</b>, manifiesto que he sido informado/a por el <b>Dr. y Mgter. Rubén M. Pereyra</b> sobre las características del tratamiento psicoterapéutico. He comprendido los objetivos del mismo, el encuadre de trabajo (frecuencia y honorarios), y los límites de la confidencialidad.</p>
+                
+                <p>Se me ha explicado que tengo el derecho de interrumpir el tratamiento en el momento que lo considere oportuno, así como la importancia de realizar una sesión de cierre.</p>
+                
+                <p><b>Observaciones particulares:</b> ${curPac.consentimientoObs || 'Ninguna.'}</p>
+                
+                <p>En plena conformidad, firmo el presente documento el día ${new Date().toLocaleDateString()}.</p>
+            </div>
+
+            <div class="firmas">
+                <div class="firma-box">Firma del Paciente</div>
+                <div class="firma-box">Firma Prof. Rubén M. Pereyra</div>
+            </div>
+
+            <div class="no-print" style="margin-top: 50px; text-align: center;">
+                <button onclick="window.print()" style="padding: 10px 20px; cursor:pointer;">🖨️ IMPRIMIR O GUARDAR PDF</button>
+            </div>
+        </body>
+        </html>
+    `);
+    doc.document.close();
+};
+   </script>
+   <div id="fiorini_modal_as" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:320px; background:white; border-radius:12px; box-shadow:0 0 40px rgba(0,0,0,0.6); z-index:1000001; padding:20px; color:black; border: 2px solid #6f42c1; font-family: Arial, sans-serif;">
+    <div style="display:flex; justify-content:space-between; border-bottom:1px solid #eee; padding-bottom:10px;">
+        <b style="color: black;">Evaluación de Alivio</b>
+        <b onclick="fiorini_cerrarModal()" style="cursor:pointer; color:red; font-weight:bold; font-size:18px;">[X]</b>
+    </div>
+    <div id="fiorini_checks" style="margin-top:15px; display:flex; flex-direction:column; gap:8px;">
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: black; font-size:13px;"><input type="checkbox"> Sensación de alivio de ansiedad</label>
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: black; font-size:13px;"><input type="checkbox"> Menos preocupado</label>
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: black; font-size:13px;"><input type="checkbox"> Más tranquilo</label>
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: black; font-size:13px;"><input type="checkbox"> Menos angustiado</label>
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: black; font-size:13px;"><input type="checkbox"> Más contento</label>
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: black; font-size:13px;"><input type="checkbox"> Sobrepensando menos</label>
+    </div>
+    <div style="margin-top:20px; display:flex; gap:5px;">
+        <button onclick="fiorini_calcular()" style="flex:1; padding: 8px; cursor: pointer;">Calcular %</button>
+        <button onclick="fiorini_guardar()" style="flex:1; background:green; color:white; border:none; border-radius:4px; cursor:pointer; font-weight: bold;">💾 Guardar</button>
+    </div>
+    <div id="fiorini_resultado" style="font-size:28px; font-weight:bold; text-align:center; margin-top:15px; color:#6f42c1;">0%</div>
+    <button onclick="fiorini_verEvolucion()" style="width:100%; margin-top:10px; padding: 8px; cursor: pointer; background:#f0f0f0; border:1px solid #ccc;">📈 Ver Evolución</button>
+    <div id="fiorini_grafico" style="display:none; height:100px; margin-top:15px; border-left:2px solid #333; border-bottom:2px solid #333; align-items:flex-end; gap:5px; padding:5px;"></div>
+</div>
+<script>
+    function fiorini_abrirModal() { 
+        document.getElementById('fiorini_modal_as').style.display = 'block'; 
+    }
+    function fiorini_cerrarModal() { 
+        document.getElementById('fiorini_modal_as').style.display = 'none'; 
+    }
+    
+    function fiorini_calcular() {
+        const checks = document.querySelectorAll('#fiorini_checks input:checked').length;
+        const porc = Math.round((checks / 6) * 100);
+        document.getElementById('fiorini_resultado').innerText = porc + "%";
+        return porc;
+    }
+
+    function fiorini_guardar() {
+        const valor = fiorini_calcular();
+        // Pregunta manual para asegurar que el registro sea del paciente correcto
+        let nombre = prompt("Ingrese o confirme el Apellido y Nombre del Paciente:", "");
+        
+        if (nombre === null) return; // Cancela el guardado
+        if (nombre.trim() === "") nombre = "Paciente_Sin_Nombre";
+
+        const db = JSON.parse(localStorage.getItem('as_fiorini_db_v2') || '{}');
+        if(!db[nombre]) db[nombre] = [];
+        
+        db[nombre].push({
+            fecha: new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}), 
+            valor: valor
+        });
+        
+        localStorage.setItem('as_fiorini_db_v2', JSON.stringify(db));
+        alert("✅ Registro guardado para: " + nombre);
+        fiorini_cerrarModal();
+    }
+
+    function fiorini_verEvolucion() {
+        let nombre = prompt("Escriba el nombre del paciente para ver su historial:", "");
+        if (!nombre) return;
+
+        const db = JSON.parse(localStorage.getItem('as_fiorini_db_v2') || '{}');
+        const hist = db[nombre] || [];
+        const g = document.getElementById('fiorini_grafico');
+        
+        if(!hist.length) return alert("No hay datos para: " + nombre);
+        
+        g.style.display = 'flex'; g.innerHTML = '';
+        hist.slice(-10).forEach(h => {
+            const b = document.createElement('div');
+            b.style.cssText = `flex:1; background:#6f42c1; height:${h.valor}%; position:relative; min-width:15px; border-radius: 2px 2px 0 0; margin: 0 2px;`;
+            b.title = h.fecha;
+            b.innerHTML = `<span style="position:absolute; top:-18px; font-size:10px; width:100%; text-align:center; color: black; font-weight:bold;">${h.valor}</span>`;
+            g.appendChild(b);
+        });
+    }
+</script>
+<div id="modal_fy" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:950px; max-height:90vh; overflow-y:auto; background:white; border-radius:12px; box-shadow:0 0 50px rgba(0,0,0,0.7); z-index:1000002; padding:25px; color:black; border: 3px solid #2c3e50; font-family: Arial, sans-serif;">
+    
+    <div style="display:flex; justify-content:space-between; border-bottom:2px solid #eee; padding-bottom:10px; margin-bottom:15px;">
+        <h2 style="margin:0; color:#2c3e50;">Eje 2: Funciones Yoicas (Fiorini-Neurociencias)</h2>
+        <div style="background: #f8f9fa; padding: 10px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #16a085; text-align: center;">
+    <button type="button" onclick="integrarEje(2)" 
+            style="background:#16a085; color:white; padding:10px 20px; border-radius:5px; cursor:pointer; border:none; font-weight:bold;">
+        📥 Integrar Eje 2 al Radar
+    </button>
+</div>
+        <b onclick="fy_cerrar()" style="cursor:pointer; color:red; font-size:20px;">[X]</b>
+    </div>
+
+    <div style="margin-bottom:20px; background:#f8f9fa; padding:15px; border-radius:8px; display:flex; gap:20px; align-items:center;">
+        <div style="flex:2;">
+            <label><b>Seleccionar Paciente:</b></label>
+            <select id="fy_sel_paciente" style="width:100%; padding:8px;"></select>
+        </div>
+        <div style="flex:1;">
+            <label><b>Escala de Valoración (0-4):</b></label>
+            <select id="fy_escala" style="width:100%; padding:8px;">
+                <option value="0">0 - Ausente/Deficitaria (Colapso)</option>
+                <option value="1">1 - Débil (Intervención constante)</option>
+                <option value="2">2 - Inestable (Pierde ante ansiedad)</option>
+                <option value="3">3 - Funcional (Colaborativo)</option>
+                <option value="4">4 - Óptima (Autonomía focal)</option>
+            </select>
+        </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 180px 1fr 1fr; gap:10px; background:#2c3e50; color:white; padding:10px; border-radius:5px; font-weight:bold; margin-bottom:10px; font-size:14px;">
+        <div>Función Yoica</div>
+        <div>Criterio Paciente</div>
+        <div>Rol Terapeuta (Focalización)</div>
+    </div>
+
+    <div id="fy_cuerpo_rubrica" style="display:flex; flex-direction:column; gap:15px;">
+        
+        <div style="background:#f0f7ff; padding:10px; border-radius:5px; border-left:5px solid #3498db;">
+            <small style="color:#3498db; font-weight:bold;">1. ADAPTACIÓN Y REALIDAD (Base: DMN vs. Red Atencional)</small>
+            <div style="display:grid; grid-template-columns: 180px 1fr 1fr; gap:10px; margin-top:10px; align-items:center;">
+                <b style="font-size:13px;">Prueba de Realidad</b>
+                <label style="font-size:11px;"><input type="checkbox" class="fy-check-pac" data-desc="Diferencia fantasía de hechos."> Reconoce realidad vs fantasía/conflicto.</label>
+                <label style="font-size:11px;"><input type="checkbox" class="fy-check-ter" data-desc="Rectifica distorsiones cognitivas."> Rectifica distorsiones y mantiene encuadre.</label>
+            </div>
+            <div style="display:grid; grid-template-columns: 180px 1fr 1fr; gap:10px; margin-top:10px; align-items:center;">
+                <b style="font-size:13px;">Adaptación</b>
+                <label style="font-size:11px;"><input type="checkbox" class="fy-check-pac" data-desc="Flexibilidad conductual."> Flexibilidad ante metas del tratamiento.</label>
+                <label style="font-size:11px;"><input type="checkbox" class="fy-check-ter" data-desc="Propone tareas terapéuticas."> Propone tareas y objetivos alcanzables.</label>
+            </div>
+        </div>
+
+        <div style="background:#fffcf0; padding:10px; border-radius:5px; border-left:5px solid #e67e22;">
+            <small style="color:#e67e22; font-weight:bold;">2. COGNITIVAS Y REGULACIÓN (Control Inhibitorio)</small>
+            <div style="display:grid; grid-template-columns: 180px 1fr 1fr; gap:10px; margin-top:10px; align-items:center;">
+                <b style="font-size:13px;">Control de Impulsos</b>
+                <label style="font-size:11px;"><input type="checkbox" class="fy-check-pac"> Tolera frustración; posterga descarga.</label>
+                <label style="font-size:11px;"><input type="checkbox" class="fy-check-ter"> Regulador externo; ayuda a verbalizar.</label>
+            </div>
+            <div style="display:grid; grid-template-columns: 180px 1fr 1fr; gap:10px; margin-top:10px; align-items:center;">
+                <b style="font-size:13px;">Pensamiento (PS)</b>
+                <label style="font-size:11px;"><input type="checkbox" class="fy-check-pac"> Mantiene hilo conductor lógico sobre foco.</label>
+                <label style="font-size:11px;"><input type="checkbox" class="fy-check-ter"> Organiza material; jerarquiza lo relevante.</label>
+            </div>
+        </div>
+
+        <div style="background:#fcf0ff; padding:10px; border-radius:5px; border-left:5px solid #9b59b6;">
+            <small style="color:#9b59b6; font-weight:bold;">3. SINTÉTICO-INTEGRATIVAS (Conectividad Hipocampo-CPF)</small>
+            <div style="display:grid; grid-template-columns: 180px 1fr 1fr; gap:10px; margin-top:10px; align-items:center;">
+                <b style="font-size:13px;">Insight</b>
+                <label style="font-size:11px;"><input type="checkbox" class="fy-check-pac"> Disociación operativa (se observa a sí mismo).</label>
+                <label style="font-size:11px;"><input type="checkbox" class="fy-check-ter"> Fomenta curiosidad y mentalización.</label>
+            </div>
+            <div style="display:grid; grid-template-columns: 180px 1fr 1fr; gap:10px; margin-top:10px; align-items:center;">
+                <b style="font-size:13px;">Elaboración</b>
+                <label style="font-size:11px;"><input type="checkbox" class="fy-check-pac"> Persiste en el trabajo ante resistencias.</label>
+                <label style="font-size:11px;"><input type="checkbox" class="fy-check-ter"> Mantiene tensión focal; evita dispersión.</label>
+            </div>
+        </div>
+    </div>
+
+    <div id="fy_informe_ia" style="margin-top:15px; padding:12px; background:#f0f7ff; border-radius:8px; font-size:12px; display:none; border:1px solid #bcd; color:#2c3e50; line-height:1.4;"></div>
+
+    <div style="margin-top:20px; display:flex; gap:10px;">
+        <button onclick="fy_valorarIA()" style="flex:1; padding:10px; background:#3498db; color:white; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">🧠 Informe Asistido (IA)</button>
+        <button onclick="fy_guardar()" style="flex:1; padding:10px; background:green; color:white; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">💾 Guardar Registro</button>
+        <button onclick="fy_evolucion()" style="flex:1; padding:10px; background:#8e44ad; color:white; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">📈 PDF Evolución</button>
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+    function fy_iniciarModulo() {
+        const db = JSON.parse(localStorage.getItem('as_fiorini_db_v2') || '{}');
+        const select = document.getElementById('fy_sel_paciente');
+        select.innerHTML = '<option value="">-- Seleccionar Paciente --</option>';
+        Object.keys(db).forEach(p => { select.innerHTML += `<option value="${p}">${p}</option>`; });
+        document.getElementById('modal_fy').style.display = 'block';
+    }
+
+    function fy_cerrar() { document.getElementById('modal_fy').style.display = 'none'; }
+
+    function fy_valorarIA() {
+        const pChecked = document.querySelectorAll('.fy-check-pac:checked').length;
+        const tChecked = document.querySelectorAll('.fy-check-ter:checked').length;
+        const escala = document.getElementById('fy_escala');
+        const nivelStr = escala.options[escala.selectedIndex].text;
+        const info = document.getElementById('fy_informe_ia');
+        
+        let prompt = `<b>Análisis de Funciones Yoicas:</b> El paciente evidencia un nivel de eficacia operativa <b>${nivelStr}</b>. `;
+        prompt += `Se han movilizado ${pChecked} indicadores de autonomía yoica frente a ${tChecked} intervenciones técnicas de focalización. `;
+        prompt += `Desde la neurociencia, el trabajo focal actual busca fortalecer la conectividad prefrontal y reducir la ansiedad por dispersión defensiva.`;
+        
+        info.innerHTML = prompt;
+        info.style.display = 'block';
+    }
+
+    function fy_guardar() {
+        const pac = document.getElementById('fy_sel_paciente').value;
+        if(!pac) return alert("Seleccione un paciente.");
+        
+        const data = {
+            fecha: new Date().toLocaleString(),
+            puntos: document.getElementById('fy_escala').value,
+            informe: document.getElementById('fy_informe_ia').innerText
+        };
+
+        let db = JSON.parse(localStorage.getItem('hc_fy_elite_v4') || '{}');
+        if(!db[pac]) db[pac] = [];
+        db[pac].push(data);
+        localStorage.setItem('hc_fy_elite_v4', JSON.stringify(db));
+        
+        alert("Registro archivado en la Historia Clínica de " + pac);
+        fy_cerrar();
+    }
+
+    function fy_evolucion() {
+        const pac = document.getElementById('fy_sel_paciente').value;
+        const hist = JSON.parse(localStorage.getItem('hc_fy_elite_v4') || {})[pac] || [];
+        if(hist.length === 0) return alert("Sin datos suficientes.");
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.setFont("helvetica", "bold");
+        doc.text("INSTITUTO FIORINI - ELITE v.4.0", 10, 15);
+        doc.setFont("helvetica", "normal");
+        doc.text("Evaluación Evolutiva de Funciones Yoicas", 10, 25);
+        doc.text("Paciente: " + pac, 10, 32);
+        doc.line(10, 35, 200, 35);
+
+        // Listado de evolución
+        hist.forEach((r, i) => {
+            doc.text(`${r.fecha} -> Valoración Yoica: ${r.puntos}/4`, 15, 45 + (i * 10));
+        });
+
+        doc.save(`Evolucion_FY_${pac}.pdf`);
+    }
+</script>
+// ESTO TIENE QUE SER LO PRIMERO
+var datosEjesFiorini = { eje1: 0, eje2: 0, eje3: 0 };
+
+// ... acá sigue todo el resto de tu código ...
+<div id="modal_rtp" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:1100px; max-height:90vh; overflow-y:auto; background:white; border-radius:12px; box-shadow:0 0 60px rgba(0,0,0,0.8); z-index:1000003; padding:25px; color:black; border: 3px solid #16a085; font-family: Arial, sans-serif;">
+    <div style="display:flex; justify-content:space-between; border-bottom:2px solid #eee; padding-bottom:10px; margin-bottom:15px;">
+        <h2 style="margin:0; color:#16a085;">Eje 3: Relación de Trabajo Personalizada (RTP)</h2>
+        <div style="background: #eafffa; padding: 10px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #16a085; text-align: center;">
+    <button type="button" onclick="integrarEje(3)" 
+            style="background:#16a085; color:white; padding:10px 20px; border-radius:5px; cursor:pointer; border:none; font-weight:bold;">
+        📥 Integrar Eje 3 al Radar
+    </button>
+</div>
+        <b onclick="rtp_cerrar()" style="cursor:pointer; color:red; font-size:22px;">[X]</b>
+    </div>
+    <div style="margin-bottom:20px; background:#f8f9fa; padding:15px; border-radius:8px;">
+        <label><b>Paciente en Evaluación:</b></label>
+        <select id="rtp_sel_paciente" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px;"></select>
+    </div>
+    <div style="display:grid; grid-template-columns: 150px 1fr 1fr 1fr 150px; gap:10px; background:#16a085; color:white; padding:12px; border-radius:5px; font-weight:bold; margin-bottom:10px; font-size:12px; text-align:center;">
+        <div>Dimensión</div>
+        <div>Nivel Inicial (Deficiente)</div>
+        <div>Nivel Intermedio (En Proceso)</div>
+        <div>Nivel Excelencia (Logrado)</div>
+        <div>Correlato Neurobiológico</div>
+    </div>
+    <div id="rtp_cuerpo" style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:grid; grid-template-columns: 150px 1fr 1fr 1fr 150px; gap:10px; padding:10px; border-bottom:1px solid #eee; align-items:center; font-size:11px; background:#f4fdfb;">
+            <b style="color:#16a085;">Alianza y Clima</b>
+            <label><input type="radio" name="rtp_1" value="1"> Tensión, distancia o autoría excesiva del terapeuta.</label>
+            <label><input type="radio" name="rtp_1" value="2"> Cordialidad con asimetría rígida; inhibe iniciativa.</label>
+            <label><input type="radio" name="rtp_1" value="3" checked> Seguridad, respeto y co-autoría percibida.</label>
+            <i style="color:#666; text-align:center;">Oxitocina / Amígdala</i>
+        </div>
+        <div style="display:grid; grid-template-columns: 150px 1fr 1fr 1fr 150px; gap:10px; padding:10px; border-bottom:1px solid #eee; align-items:center; font-size:11px;">
+            <b style="color:#16a085;">Encuadre Flexible</b>
+            <label><input type="radio" name="rtp_2" value="1"> Ausencia de objetivos; proceso a la deriva.</label>
+            <label><input type="radio" name="rtp_2" value="2"> Impuesto de forma burocrática e inflexible.</label>
+            <label><input type="radio" name="rtp_2" value="3" checked> Acuerdos claros adaptados a la singularidad.</label>
+            <i style="color:#666; text-align:center;">CPF (Planificación)</i>
+        </div>
+        <div style="display:grid; grid-template-columns: 150px 1fr 1fr 1fr 150px; gap:10px; padding:10px; border-bottom:1px solid #eee; align-items:center; font-size:11px; background:#f4fdfb;">
+            <b style="color:#16a085;">Empatía Instrumental</b>
+            <label><input type="radio" name="rtp_3" value="1"> Desconexión emocional o intelectualización.</label>
+            <label><input type="radio" name="rtp_3" value="2"> Empatía genérica; falla en sutilezas del foco.</label>
+            <label><input type="radio" name="rtp_3" value="3" checked> Resonancia afectiva precisa en el foco.</label>
+            <i style="color:#666; text-align:center;">Neuronas Espejo / Ínsula</i>
+        </div>
+        <div style="display:grid; grid-template-columns: 150px 1fr 1fr 1fr 150px; gap:10px; padding:10px; border-bottom:1px solid #eee; align-items:center; font-size:11px;">
+            <b style="color:#16a085;">Colaboración Activa</b>
+            <label><input type="radio" name="rtp_4" value="1"> Dependencia o confrontación que bloquea el pensar.</label>
+            <label><input type="radio" name="rtp_4" value="2"> Paciente pasivo; terapeuta hace todo el trabajo.</label>
+            <label><input type="radio" name="rtp_4" value="3" checked> Compañero de ruta; fomenta la autonomía.</label>
+            <i style="color:#666; text-align:center;">Co-regulación Límbica</i>
+        </div>
+        <div style="display:grid; grid-template-columns: 150px 1fr 1fr 1fr 150px; gap:10px; padding:10px; border-bottom:1px solid #eee; align-items:center; font-size:11px; background:#f4fdfb;">
+            <b style="color:#16a085;">Manejo Resistencia</b>
+            <label><input type="radio" name="rtp_5" value="1"> Se ignora o se vive como ataque personal.</label>
+            <label><input type="radio" name="rtp_5" value="2"> Se detecta pero señala generando defensas.</label>
+            <label><input type="radio" name="rtp_5" value="3" checked> Abordada como labor compartida sin culpas.</label>
+            <i style="color:#666; text-align:center;">Flexibilidad / DMN</i>
+        </div>
+    </div>
+    <div id="rtp_resumen_ia" style="margin-top:20px; padding:15px; background:#e8f8f5; border-radius:8px; border:1px solid #16a085; display:none; font-size:13px;"></div>
+    <div style="margin-top:25px; display:flex; gap:10px;">
+        <button onclick="rtp_validarIA()" style="flex:1; padding:12px; background:#16a085; color:white; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">🧠 Validar e Informe IA</button>
+        <button onclick="rtp_evolucion()" style="flex:1; padding:12px; background:#8e44ad; color:white; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">📈 Evolución y PDF</button>
+    </div>
+</div>
+<script>
+    function rtp_iniciarModulo() {
+        const db = JSON.parse(localStorage.getItem('as_fiorini_db_v2') || '{}');
+        const select = document.getElementById('rtp_sel_paciente');
+        if(!select) return;
+        select.innerHTML = '<option value="">-- Seleccionar Paciente --</option>';
+        Object.keys(db).forEach(p => { select.innerHTML += `<option value="${p}">${p}</option>`; });
+        document.getElementById('modal_rtp').style.display = 'block';
+    }
+    function rtp_cerrar() { document.getElementById('modal_rtp').style.display = 'none'; }
+    function rtp_validarIA() {
+        const pac = document.getElementById('rtp_sel_paciente').value;
+        if(!pac) return alert("Seleccione un paciente.");
+        let totalPuntaje = 0;
+        for(let i=1; i<=5; i++){
+            const radios = document.getElementsByName('rtp_'+i);
+            for(let r of radios) if(r.checked) totalPuntaje += parseInt(r.value);
+        }
+        const infoArea = document.getElementById('rtp_resumen_ia');
+        let analisisIA = `<b>Informe RTP (Relación de Trabajo Personalizada):</b><br>`;
+        if(totalPuntaje >= 13) {
+            analisisIA += `La relación actúa como un <b>andamio neurobiológico óptimo</b>. Se observa sintonía biosemántica y el paciente se mantiene en la ventana de tolerancia.`;
+        } else if(totalPuntaje >= 8) {
+            analisisIA += `Nivel <b>Intermedio</b>. Se sugiere reducir interpretaciones profundas y aumentar clarificaciones para fomentar la co-regulación prefrontal.`;
+        } else {
+            analisisIA += `Nivel <b>Inicial/Crítico</b>. Se detecta desconexión emocional o excesiva asimetría. Riesgo de hiperactivación límbica.`;
+        }
+        infoArea.innerHTML = analisisIA;
+        infoArea.style.display = 'block';
+        const registro = { fecha: new Date().toLocaleString(), puntaje: totalPuntaje, informe: analisisIA };
+        let dbHC = JSON.parse(localStorage.getItem('hc_rtp_v40') || '{}');
+        if(!dbHC[pac]) dbHC[pac] = [];
+        dbHC[pac].push(registro);
+        localStorage.setItem('hc_rtp_v40', JSON.stringify(dbHC));
+    }
+    function rtp_evolucion() {
+        const pac = document.getElementById('rtp_sel_paciente').value;
+        const hist = JSON.parse(localStorage.getItem('hc_rtp_v40') || '{}')[pac] || [];
+        if(hist.length === 0) return alert("Sin datos.");
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.setFont("helvetica", "bold");
+        doc.text("ELITE v.4.0 - INFORME RTP INSTITUCIONAL", 10, 15);
+        doc.setFont("helvetica", "normal");
+        doc.text("Seguimiento de Relación de Trabajo Personalizada", 10, 25);
+        doc.text("Paciente: " + pac, 10, 32);
+        doc.line(10, 35, 200, 35);
+        hist.forEach((r, i) => {
+            doc.text(`${r.fecha} -> Nivel RTP: ${r.puntaje}/15`, 15, 45 + (i * 10));
+        });
+        doc.save(`RTP_Evolucion_${pac}.pdf`);
+    }
+    /* --- LÓGICA DE CONTROL DEL GENOGRAMA --- */
+function moduloGenograma_Iniciar() {
+    // 1. Validar paciente activo
+    if (typeof curPac === 'undefined' || !curPac || !curPac.nombre) {
+        alert("⚠️ Por favor, seleccione un paciente de la lista antes de abrir el Genograma.");
+        return;
+    }
+
+    // 2. Preparar la interfaz
+    const modal = document.getElementById('modalGenograma');
+    const titulo = document.getElementById('tituloGenograma');
+    
+    if (!modal) {
+        alert("Error: No se encontró el contenedor del Genograma en el HTML.");
+        return;
+    }
+
+    titulo.innerText = "🌳 Genograma: " + curPac.nombre;
+    modal.style.display = 'block';
+
+    // 3. Disparar el dibujado técnico
+    console.log("Cargando genograma para el paciente ID:", curPac.id);
+    
+    try {
+        // Aquí llamamos a la función técnica que YA tenías para dibujar
+        // Si tu función de dibujo tiene otro nombre, cámbialo aquí:
+        if (typeof cargarDatosGenograma === 'function') {
+            cargarDatosGenograma(curPac);
+        } else if (typeof dibujarGenograma === 'function') {
+            dibujarGenograma();
+        } else {
+            console.warn("Módulo visual abierto. Esperando conexión con la base de datos de vínculos...");
+        }
+    } catch (e) {
+        console.error("Error en la carga técnica del genograma:", e);
+    }
+}
+/* --- MOTOR DE DIBUJO DEL GENOGRAMA --- */
+function cargarDatosGenograma(paciente) {
+    console.log("Iniciando Motor de Dibujo para:", paciente.nombre);
+    
+    const areaDibujo = document.getElementById('myDiagramDiv');
+    
+    // Si usás una librería como GoJS o similar, aquí va la inicialización.
+    // Por ahora, activamos el modo edición de tu sistema:
+    if (typeof inicializarEditorGenograma === 'function') {
+        inicializarEditorGenograma(areaDibujo, paciente.id);
+    } else {
+        // Si no encuentra la función, inyectamos un mensaje de acción
+        areaDibujo.innerHTML = `
+            <div style="padding:40px; text-align:center; color:#333;">
+                <h4>Cargando herramientas de dibujo para ${paciente.nombre}...</h4>
+                <p>Si el panel de herramientas no aparece, presione el botón de 'Re-vincular' o verifique el archivo de librerías.</p>
+                <button onclick="location.reload()" style="padding:10px; cursor:pointer;">Actualizar Motor</button>
+            </div>
+        `;
+    }
+}
+/* --- MOTOR TÉCNICO DE GENOGRAMA (RESTAURACIÓN) --- */
+
+function dibujarGenograma() {
+    // 1. Verificar si existe la librería GoJS (que es la que suele usar tu sistema)
+    if (typeof go === 'undefined') {
+        document.getElementById('myDiagramDiv').innerHTML = 
+            "<div style='color:red; padding:20px;'>Error: La librería de dibujo (GoJS) no está cargada en este archivo. Busque la línea que dice 'go.js' al principio del archivo.</div>";
+        return;
+    }
+
+    const $ = go.GraphObject.make;
+    
+    // 2. Inicializar el diagrama si no existe
+    if (window.myDiagram) {
+        window.myDiagram.div = null; // Limpiar instancia previa
+    }
+
+    window.myDiagram = $(go.Diagram, "myDiagramDiv", {
+        "undoManager.isEnabled": true,
+        layout: $(go.TreeLayout, { angle: 90, layerSpacing: 35 })
+    });
+
+    // 3. Definir cómo se ve un "Hombre" y una "Mujer" (Plantilla básica)
+    myDiagram.nodeTemplate =
+        $(go.Node, "Vertical",
+            $(go.Panel, "Auto",
+                $(go.Shape, "Rectangle", { fill: "white", strokeWidth: 2 },
+                    new go.Binding("figure", "s", s => s === "m" ? "Square" : "Circle")),
+                $(go.TextBlock, { margin: 8, font: "bold 12px sans-serif" },
+                    new go.Binding("text", "n"))
+            )
+        );
+
+    // 4. Cargar los datos del paciente MARCOS JUNCOS
+    // Buscamos si el paciente ya tiene vínculos guardados
+    let datosFamilia = (curPac.genograma_data) ? curPac.genograma_data : [
+        { key: 1, n: curPac.nombre, s: "m" } // Nodo principal (él mismo)
+    ];
+
+    myDiagram.model = new go.GraphLinksModel(datosFamilia);
+}
+
+// Actualizamos la función del Paso 4 para que llame a esta:
+function cargarDatosGenograma(paciente) {
+    console.log("Iniciando renderizado para:", paciente.nombre);
+    try {
+        dibujarGenograma();
+    } catch(e) {
+        console.error("Error al dibujar:", e);
+    }
+}
+/* --- FUNCIONES DE EDICIÓN DE VÍNCULOS --- */
+
+function agregarFamiliar(parentesco) {
+    const sel = myDiagram.selection.first();
+    if (!sel) return alert("Seleccione a una persona en el gráfico primero.");
+
+    const datosPadre = sel.data;
+    const nuevoKey = myDiagram.model.nodeDataArray.length + 1;
+    const nombre = prompt("Nombre del " + parentesco + ":");
+    if (!nombre) return;
+
+    let nuevoNodo = { key: nuevoKey, n: nombre, s: (parentesco === "madre" ? "f" : "m") };
+    
+    myDiagram.startTransaction("agregar familiar");
+    myDiagram.model.addNodeData(nuevoNodo);
+    
+    // Crear el vínculo (Link)
+    myDiagram.model.addLinkData({ from: nuevoKey, to: datosPadre.key });
+    myDiagram.commitTransaction("agregar familiar");
+}
+
+function eliminarSeleccionado() {
+    const sel = myDiagram.selection.first();
+    if (sel) {
+        myDiagram.startTransaction("eliminar");
+        myDiagram.commandHandler.deleteSelection();
+        myDiagram.commitTransaction("eliminar");
+    }
+}
+
+function guardarGenograma() {
+    if (!curPac) return;
+    
+    // Convertimos el gráfico a texto (JSON) para guardarlo en el paciente
+    const datosParaGuardar = myDiagram.model.toJson();
+    curPac.genograma_data = JSON.parse(datosParaGuardar);
+    
+    alert("✅ Genograma de " + curPac.nombre + " guardado localmente.");
+    console.log("Datos guardados:", curPac.genograma_data);
+}
+/* --- MÓDULO CONTRATRANSFERENCIA --- */
+
+
+
+/* --- MÓDULO CONTRATRANSFERENCIA ESTRUCTURADO --- */
+
+function abrirContratransferencia() {
+    if (typeof curPac === 'undefined' || !curPac) {
+        alert("⚠️ Seleccione un paciente de la lista lateral.");
+        return;
+    }
+
+    // Ponemos el nombre del paciente en el encabezado
+    document.getElementById('ct-paciente-nombre').innerText = curPac.nombre;
+    
+    // 1. Limpiar todos los checkboxes (para que no queden tildes del paciente anterior)
+    const checks = document.querySelectorAll('.ct-check');
+    checks.forEach(c => c.checked = false);
+
+    // 2. Cargar datos previos si el paciente ya los tiene guardados
+    if (curPac.ct_indicadores && Array.isArray(curPac.ct_indicadores)) {
+        checks.forEach(c => {
+            if (curPac.ct_indicadores.includes(c.value)) c.checked = true;
+        });
+    }
+
+    // 3. Cargar el texto libre
+    document.getElementById('ct-texto').value = curPac.contratransferencia || "";
+    
+    // 4. Mostrar la ventana
+    document.getElementById('modalContratransferencia').style.display = 'block';
+}
+
+function guardarContratransferencia() {
+    if (!curPac) return;
+
+    // 1. Recolectar cuáles checkboxes están marcados ahora
+    const seleccionados = [];
+    document.querySelectorAll('.ct-check:checked').forEach(c => {
+        seleccionados.push(c.value);
+    });
+
+    // 2. Guardar todo en el objeto del paciente activo
+    curPac.ct_indicadores = seleccionados;
+    curPac.contratransferencia = document.getElementById('ct-texto').value;
+
+    alert("✅ Registro guardado para " + curPac.nombre);
+    
+    // 3. Cerrar la ventana
+    document.getElementById('modalContratransferencia').style.display = 'none';
+}
+// 1. Matriz de datos con las 12 herramientas y sus hints
+const herramientasListaHU = [
+    {id:'h1', n:'Reforzar la resiliencia (depresión)', h:'Fomento de capacidades de afrontamiento.'},
+    {id:'h2', n:'Microexperiencia de reparación (depresión)', h:'Vivencias mínimas de logro.'},
+    {id:'h3', n:'Intervención de sostén (depresión)', h:'Apuntalamiento del yo en crisis.'},
+    {id:'h4', n:'Transformación de afecto (depresión)', h:'Viraje de la carga afectiva negativa.'},
+    {id:'h5', n:'Enraizamiento corporal (grounding)', h:'Conexión presente vía estímulos físicos.'},
+    {id:'h6', n:'Focalización interoceptiva', h:'Atención a sensaciones corporales internas.'},
+    {id:'h7', n:'Respiración diafragmática consciente', h:'Regulación del sistema nervioso.'},
+    {id:'h8', n:'Movimiento rítmico o balanceo', h:'Estimulación propioceptiva.'},
+    {id:'h9', n:'Meditación guiada', h:'Práctica de visualización y calma.'},
+    {id:'h10', n:'Registro de pensamientos automáticos', h:'Identificación de distorsiones cognitivas.'},
+    {id:'h11', n:'Dibujo libre (Expresión simbólica)', h:'Proyección de contenidos inconscientes.'},
+    {id:'h12', n:'Línea de vida (Resignificación)', h:'Revisión histórica de hitos vitales.'}
+];
+
+function abrirHerramientasUsadas() {
+    if (typeof curPac === 'undefined' || !curPac) return alert("Seleccione un paciente.");
+    document.getElementById('hu-paciente-nombre').innerText = curPac.nombre;
+    
+    const divContenedor = document.getElementById('contenedor-herramientas-lista');
+    divContenedor.innerHTML = "";
+
+    herramientasListaHU.forEach(tool => {
+        const data = (curPac.hu_data && curPac.hu_data[tool.id]) ? curPac.hu_data[tool.id] : {uso: false, estado: ''};
+        
+        divContenedor.innerHTML += `
+            <div style="border-bottom: 1px solid #ddd; padding: 12px 0;">
+                <label style="font-weight:bold; cursor:pointer; display:block;">
+                    <input type="checkbox" onchange="actualizarCheckHU('${tool.id}', this.checked)" ${data.uso ? 'checked' : ''}> ${tool.n}
+                </label>
+                <div style="font-size:11px; color:#666; margin:4px 0 8px 22px;">Hint: ${tool.h}</div>
+                <div id="status-hu-${tool.id}" style="display:${data.uso ? 'flex' : 'none'}; gap:10px; margin-left:22px;">
+                    <button type="button" onclick="cambiarEstadoHU('${tool.id}','si')" style="background:#27ae60; color:white; border:none; padding:5px 10px; border-radius:3px; cursor:pointer; font-size:11px; opacity:${data.estado=='si'?'1':'0.3'}">Aprendida</button>
+                    <button type="button" onclick="cambiarEstadoHU('${tool.id}','no')" style="background:#e74c3c; color:white; border:none; padding:5px 10px; border-radius:3px; cursor:pointer; font-size:11px; opacity:${data.estado=='no'?'1':'0.3'}">No aprendida</button>
+                </div>
+            </div>`;
+    });
+    document.getElementById('modalHerramientas').style.display = 'flex';
+}
+
+function actualizarCheckHU(id, valor) {
+    if(!curPac.hu_data) curPac.hu_data = {};
+    if(!curPac.hu_data[id]) curPac.hu_data[id] = {uso: valor, estado: ''};
+    curPac.hu_data[id].uso = valor;
+    document.getElementById('status-hu-'+id).style.display = valor ? 'flex' : 'none';
+}
+
+function cambiarEstadoHU(id, est) {
+    if(!curPac.hu_data[id]) return;
+    curPac.hu_data[id].estado = est;
+    abrirHerramientasUsadas(); // Redibuja para actualizar opacidad de botones
+}
+
+function guardarHerramientasHU() {
+    alert("✅ Registro de " + curPac.nombre + " guardado exitosamente.");
+    document.getElementById('modalHerramientas').style.display = 'none';
+}
+
+function exportarHerramientasPDF() {
+    let reporte = `INDICACIONES TERAPÉUTICAS\nPACIENTE: ${curPac.nombre}\nFECHA: ${new Date().toLocaleDateString()}\n\n`;
+    let hayDatos = false;
+
+    if(curPac.hu_data) {
+        Object.keys(curPac.hu_data).forEach(key => {
+            if(curPac.hu_data[key].uso) {
+                hayDatos = true;
+                const h = herramientasListaHU.find(x => x.id === key);
+                const est = curPac.hu_data[key].estado === 'si' ? '[APRENDIDA]' : '[TRABAJANDO]';
+                reporte += `${est} ${h.n}\n   Descripción: ${h.h}\n\n`;
+            }
+        });
+    }
+
+    if(!hayDatos) return alert("No hay herramientas marcadas para exportar.");
+
+    const winHU = window.open('', '_blank');
+    winHU.document.write(`<pre style="font-family:sans-serif; padding:40px; line-height:1.5; border:1px solid #000;">${reporte}</pre>`);
+    winHU.document.close();
+    winHU.print();
+}
+// Función para abrir el formulario central cargando los datos guardados
+function abrirFormularioEjes() {
+    document.getElementById('inputCentralEje1').value = datosEjesFiorini.eje1;
+    document.getElementById('inputCentralEje2').value = datosEjesFiorini.eje2;
+    document.getElementById('inputCentralEje3').value = datosEjesFiorini.eje3;
+    document.getElementById('modalEjesCentral').style.display = 'block';
+}
+
+// Función principal de dibujo del Radar
+function abrirRadarFiorini() {
+    // Primero cerramos el formulario de datos para ver el radar
+    document.getElementById('modalEjesCentral').style.display = 'none';
+    
+    const modal = document.getElementById('modalRadar');
+    const canvas = document.getElementById('canvasRadar');
+    modal.style.display = 'flex';
+
+    setTimeout(() => {
+        const ctx = canvas.getContext('2d');
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const rMax = 150;
+
+        // Leemos los valores finales del formulario central
+        const v1 = parseFloat(document.getElementById('inputCentralEje1').value) || 0;
+        const v2 = parseFloat(document.getElementById('inputCentralEje2').value) || 0;
+        const v3 = parseFloat(document.getElementById('inputCentralEje3').value) || 0;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Dibujo de Círculos Guía
+        ctx.strokeStyle = "#ddd";
+        ctx.lineWidth = 1;
+        for (let r = 1; r <= 5; r++) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, (rMax / 5) * r, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        // Dibujo del Triángulo
+        if (v1 > 0 || v2 > 0 || v3 > 0) {
+            const angs = [-Math.PI/2, (2*Math.PI/3) - Math.PI/2, (4*Math.PI/3) - Math.PI/2];
+            const vals = [v1, v2, v3];
+
+            ctx.beginPath();
+            ctx.fillStyle = "rgba(41, 128, 185, 0.4)"; // Azul transparente
+            ctx.strokeStyle = "#2980b9";
+            ctx.lineWidth = 3;
+
+            vals.forEach((v, i) => {
+                let dist = (Math.min(v, 10) / 10) * rMax;
+                let x = cx + dist * Math.cos(angs[i]);
+                let y = cy + dist * Math.sin(angs[i]);
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                
+                // Puntos decorativos
+                ctx.save();
+                ctx.fillStyle = "#2c3e50";
+                ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI*2); ctx.fill();
+                ctx.restore();
+            });
+
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            
+            // Etiquetas de los ejes
+            ctx.fillStyle = "#333";
+            ctx.font = "bold 12px Arial";
+            ctx.fillText("Eje I", cx - 15, cy - rMax - 10);
+            ctx.fillText("Eje II", cx + rMax - 10, cy + rMax/2 + 20);
+            ctx.fillText("Eje III", cx - rMax - 20, cy + rMax/2 + 20);
+        }
+    }, 300);
+}
+// Objeto global para centralizar los ejes
+var datosEjesFiorini = { eje1: 0, eje2: 0, eje3: 0 };
+</script>
+
+<div id="modalGenograma" style="display:none; position:fixed; top:5%; left:5%; width:90%; height:90%; background:#f9f9f9; border:2px solid #2c3e50; border-radius:10px; z-index:99999; box-shadow: 0 0 30px rgba(0,0,0,0.5); overflow: hidden;">
+    <div style="background:#2c3e50; color:white; padding:15px; display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="tituloGenograma" style="margin:0;">🌳 Genograma Familiar</h3>
+        <span onclick="document.getElementById('modalGenograma').style.display='none'" style="cursor:pointer; font-size:24px; font-weight:bold;">&times;</span>
+    </div>
+    <div style="background: #eee; padding: 10px; border-bottom: 1px solid #ccc; display: flex; gap: 10px; flex-wrap: wrap;">
+    <button onclick="agregarFamiliar('padre')" style="cursor:pointer; padding:5px 10px; background:#34495e; color:white; border:none; border-radius:3px;">+ Padre</button>
+    <button onclick="agregarFamiliar('madre')" style="cursor:pointer; padding:5px 10px; background:#34495e; color:white; border:none; border-radius:3px;">+ Madre</button>
+    <button onclick="agregarFamiliar('hermano')" style="cursor:pointer; padding:5px 10px; background:#34495e; color:white; border:none; border-radius:3px;">+ Hermano/a</button>
+    <button onclick="agregarFamiliar('hijo')" style="cursor:pointer; padding:5px 10px; background:#34495e; color:white; border:none; border-radius:3px;">+ Hijo/a</button>
+    <button onclick="eliminarSeleccionado()" style="cursor:pointer; padding:5px 10px; background:#e74c3c; color:white; border:none; border-radius:3px; margin-left:20px;">Eliminar</button>
+    <button onclick="guardarGenograma()" style="cursor:pointer; padding:5px 15px; background:#27ae60; color:white; border:none; border-radius:3px; font-weight:bold; margin-left:auto;">💾 GUARDAR GENOGRAMA</button>
+</div>
+    <div id="contenedorCanvasGenograma" style="width:100%; height:calc(100% - 60px); background: white; position: relative;">
+        <div id="myDiagramDiv" style="width:100%; height:100%;"></div>
+    </div>
+</div>
+<div id="modalContratransferencia" style="display:none; position:fixed; top:10%; left:20%; width:60%; background:#fff; border:3px solid #8e44ad; border-radius:10px; z-index:100000; box-shadow: 0 0 30px rgba(0,0,0,0.5); font-family: sans-serif;">
+    <div style="background:#8e44ad; color:white; padding:15px; display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">🧠 Indicadores Contratransferenciales</h3>
+        <span onclick="document.getElementById('modalContratransferencia').style.display='none'" style="cursor:pointer; font-size:24px;">&times;</span>
+    </div>
+    
+    <div style="padding:20px; max-height: 500px; overflow-y: auto;">
+        <p>Paciente: <strong id="ct-paciente-nombre">---</strong></p>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; background: #f4f4f4; padding: 15px; border-radius: 8px;">
+            <div>
+                <strong style="display:block; margin-bottom:10px; color:#8e44ad;">Reacciones Afectivas:</strong>
+                <label><input type="checkbox" class="ct-check" value="Empatía"> Empatía/Sintonía</label><br>
+                <label><input type="checkbox" class="ct-check" value="Ansiedad"> Ansiedad/Tensión</label><br>
+                <label><input type="checkbox" class="ct-check" value="Aburrimiento"> Aburrimiento/Desinterés</label><br>
+                <label><input type="checkbox" class="ct-check" value="Irritación"> Irritación/Enojo</label><br>
+                <label><input type="checkbox" class="ct-check" value="Sobreprotección"> Deseo de protección</label>
+            </div>
+            <div>
+                <strong style="display:block; margin-bottom:10px; color:#8e44ad;">Indicadores Clínicos:</strong>
+                <label><input type="checkbox" class="ct-check" value="Identificación"> Identificación Proyectiva</label><br>
+                <label><input type="checkbox" class="ct-check" value="Somatización"> Resonancia Somática</label><br>
+                <label><input type="checkbox" class="ct-check" value="Enacting"> Tendencia al Acting-out</label><br>
+                <label><input type="checkbox" class="ct-check" value="Bloqueo"> Bloqueo Cognitivo</label><br>
+                <label><input type="checkbox" class="ct-check" value="Erotización"> Tinte Erótico</label>
+            </div>
+        </div>
+
+        <div style="margin-top:20px;">
+            <strong style="display:block; margin-bottom:5px;">Notas Adicionales:</strong>
+            <textarea id="ct-texto" style="width:100%; height:100px; padding:10px; border:1px solid #ccc; border-radius:5px;" placeholder="Detalles de la sesión..."></textarea>
+        </div>
+
+        <div style="margin-top:15px; text-align:right;">
+            <button onclick="guardarContratransferencia()" style="background:#27ae60; color:white; border:none; padding:12px 25px; border-radius:5px; cursor:pointer; font-weight:bold;">💾 GUARDAR REGRESIÓN</button>
+        </div>
+    </div>
+</div>
+    </div>
+</div>
+<div id="modalHerramientas" style="display:none; position:fixed; top:5%; left:15%; width:70%; height:85%; background:#fff; border:2px solid #d35400; border-radius:10px; z-index:100001; box-shadow: 0 0 30px rgba(0,0,0,0.5); font-family: sans-serif; flex-direction: column;">
+    <div style="background:#d35400; color:white; padding:15px; display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">🛠️ Registro de Herramientas Usadas</h3>
+        <span onclick="document.getElementById('modalHerramientas').style.display='none'" style="cursor:pointer; font-size:24px; font-weight:bold;">&times;</span>
+    </div>
+    
+    <div style="padding:20px; overflow-y: auto; flex-grow: 1; background: #fafafa;">
+        <p style="margin-bottom:15px;">Paciente: <strong id="hu-paciente-nombre">---</strong></p>
+        <div id="contenedor-herramientas-lista"></div>
+    </div>
+
+    <div style="padding:15px; background:#f4f4f4; border-top:2px solid #d35400; display:flex; justify-content:space-between; align-items:center;">
+        <button type="button" onclick="document.getElementById('modalHerramientas').style.display='none'" style="background:#7f8c8d; color:white; border:none; padding:10px 20px; border-radius:5px; cursor:pointer;">Cerrar sin guardar</button>
+        
+        <div style="display:flex; gap:10px;">
+            <button type="button" onclick="guardarHerramientasHU()" style="background:#27ae60; color:white; border:none; padding:10px 25px; border-radius:5px; cursor:pointer; font-weight:bold;">💾 GUARDAR PROGRESO</button>
+            <button type="button" onclick="exportarHerramientasPDF()" style="background:#c0392b; color:white; border:none; padding:10px 25px; border-radius:5px; cursor:pointer; font-weight:bold;">📄 EXPORTAR PDF</button>
+        </div>
+    </div>
+</div>
+<div id="modalEjesCentral" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:450px; background:white; border:3px solid #2980b9; border-radius:15px; z-index:1000005; padding:25px; box-shadow: 0 0 40px rgba(0,0,0,0.6); font-family: Arial, sans-serif;">
+    <h2 style="text-align:center; color:#2980b9; margin-top:0;">Ejes del Proceso Terapéutico</h2>
+    <p style="text-align:center; font-size:12px; color:#666;">Valores consolidados para el Radar</p>
+    <hr>
+    
+    <div style="margin:20px 0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <label><b>Eje I (Estructural):</b></label>
+            <input type="number" id="inputCentralEje1" min="0" max="10" step="0.1" style="width:60px; padding:5px; border:1px solid #ccc; border-radius:4px; text-align:center;">
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <label><b>Eje II (Dinámico):</b></label>
+            <input type="number" id="inputCentralEje2" min="0" max="10" step="0.1" style="width:60px; padding:5px; border:1px solid #ccc; border-radius:4px; text-align:center;">
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <label><b>Eje III (Evolutivo):</b></label>
+            <input type="number" id="inputCentralEje3" min="0" max="10" step="0.1" style="width:60px; padding:5px; border:1px solid #ccc; border-radius:4px; text-align:center;">
+        </div>
+    </div>
+
+    <button type="button" onclick="abrirRadarFiorini()" style="width:100%; background:#d35400; color:white; font-weight:bold; padding:15px; border:none; cursor:pointer; border-radius:8px; font-size:16px; margin-bottom:10px; box-shadow: 0 4px #a04000;">
+        📊 GENERAR RADAR FIORINI
+    </button>
+    
+    <button type="button" onclick="document.getElementById('modalEjesCentral').style.display='none'" style="width:100%; background:#eee; border:none; padding:8px; cursor:pointer; border-radius:5px; color:#333;">
+        Cerrar ventana
+    </button>
+</div>
+
+<div id="modalRadar" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:1000006; justify-content:center; align-items:center; flex-direction:column;">
+    <div style="background:white; padding:20px; border-radius:15px; position:relative; text-align:center;">
+        <h3 style="margin-top:0;">Radar de Diagnóstico Fiorini</h3>
+        <canvas id="canvasRadar" width="400" height="400" style="border:1px solid #eee;"></canvas>
+        <br><br>
+        <button onclick="document.getElementById('modalRadar').style.display='none'" style="padding:10px 20px; cursor:pointer; background:#c0392b; color:white; border:none; border-radius:5px; font-weight:bold;">CERRAR GRÁFICO</button>
+    </div>
+</div>
+<div id="modalReportes" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:999999; align-items:center; justify-content:center;">
+    <div style="background:#1a1a1a; border:2px solid #00d4ff; padding:30px; border-radius:20px; width:420px; box-shadow:0 0 30px #00d4ff; font-family: Arial, sans-serif; color: white;">
+        <h2 style="color:#00d4ff; text-align:center; margin-top:0;">📊 PANEL DE IMPRESIÓN</h2>
+        
+        <label style="display:block; margin-bottom:8px; color:#00d4ff; font-weight:bold;">1. Seleccionar Paciente:</label>
+        <select id="selectPacienteImprimir" style="width:100%; padding:12px; border-radius:8px; background:#333; color:white; border:1px solid #444; margin-bottom:20px; font-size:1em;">
+            </select>
+
+        <label style="display:block; margin-bottom:10px; color:#00d4ff; font-weight:bold;">2. Documentos a incluir:</label>
+        <div id="listaDocumentos" style="background:#222; padding:20px; border-radius:12px; border:1px solid #333; display: grid; grid-template-columns: 1fr; gap: 10px;">
+            <label style="cursor:pointer;"><input type="checkbox" value="admision"> Admisión</label>
+            <label style="cursor:pointer;"><input type="checkbox" value="herramientas"> Herramientas usadas</label>
+            <label style="cursor:pointer;"><input type="checkbox" value="contratransferencia"> Contratransferencia</label>
+            <label style="cursor:pointer;"><input type="checkbox" value="genograma"> Genograma</label>
+            <label style="cursor:pointer;"><input type="checkbox" value="estrategias"> Estrategias</label>
+            <label style="cursor:pointer;"><input type="checkbox" value="fiorini"> Radar Fiorini</label>
+        </div>
+
+        <button onclick="prepararPDF()" style="width:100%; padding:16px; margin-top:25px; background:#00d4ff; color:#000; border:none; border-radius:10px; cursor:pointer; font-weight:bold; font-size:1.1em;">🚀 GENERAR DOCUMENTACIÓN</button>
+        
+        <div style="text-align:center; margin-top:20px;">
+            <span onclick="cerrarCentroImpresion()" style="color:#ff4d4d; cursor:pointer; text-decoration:underline; font-size:0.9em;">Cerrar Ventana</span>
+        </div>
+    </div>
+</div>
+
+        <button onclick="prepararPDF()" style="width:100%; padding:15px; margin-top:20px; background:#00d4ff; color:#000; border:none; border-radius:10px; cursor:pointer; font-weight:bold; font-size:1em;">🚀 GENERAR PDF CON MEMBRETE</button>
+        
+        <p onclick="cerrarCentroImpresion()" style="text-align:center; color:#ff4d4d; cursor:pointer; margin-top:15px; font-size:0.9em; text-decoration:underline;">Cerrar ventana</p>
+    </div>
+</div>
+
+<script>
+// 1. FUNCIÓN PARA ABRIR Y CARGAR PACIENTES
+window.abrirCentroImpresion = function() {
+    const modal = document.getElementById('modalReportes');
+    // Buscamos el selector. Si no lo encuentra por ID largo, usamos el primero que aparezca
+    const selector = document.querySelector('select'); 
+    
+    if(!modal) { alert("Error: No se encuentra la ventana"); return; }
+
+    selector.innerHTML = '<option value="">-- Seleccione un Paciente --</option>';
+
+    if (typeof pacientes !== 'undefined' && pacientes.length > 0) {
+        pacientes.forEach((p, index) => {
+            let opt = document.createElement('option');
+            opt.value = index;
+            opt.text = p.nombre || "Paciente " + (index + 1);
+            selector.add(opt);
+        });
+    }
+    modal.style.display = 'flex';
+};
+
+// 2. FUNCIÓN PARA CERRAR
+window.cerrarCentroImpresion = function() {
+    document.getElementById('modalReportes').style.display = 'none';
+};
+
+// 3. FUNCIÓN PARA GENERAR (EL BOTÓN AZUL)
+window.prepararPDF = function() {
+    const selector = document.querySelector('select');
+    const pIndex = selector.value;
+    
+    if (pIndex === "") {
+        alert("Primero seleccioná un paciente");
+        return;
+    }
+
+    // Buscamos qué casillas están marcadas
+    const checks = document.querySelectorAll('input[type="checkbox"]:checked');
+    if (checks.length === 0) {
+        alert("Marcá al menos una casilla");
+        return;
+    }
+
+    let lista = "";
+    checks.forEach(c => { lista += "- " + c.parentElement.innerText + "\n"; });
+
+    alert("TRABAJANDO EN:\n" + "Paciente: " + pacientes[pIndex].nombre + "\n\nDOCUMENTOS:\n" + lista);
+};
+</script>
+<script>
+window.abrirCentroImpresion = function() {
+    const modal = document.getElementById('modalReportes');
+    const selector = document.getElementById('selectPacienteImprimir');
+    if(!modal || !selector) return;
+
+    selector.innerHTML = '<option value="">-- Seleccionar Paciente --</option>';
+
+    if (typeof db !== 'undefined' && db.pacientes && db.pacientes.length > 0) {
+        db.pacientes.forEach((p, index) => {
+            let opt = document.createElement('option');
+            opt.value = index;
+            opt.text = p.nombre ? p.nombre.toUpperCase() : "PACIENTE " + (index + 1);
+            selector.add(opt);
+        });
+    } else {
+        selector.innerHTML = '<option value="">No hay datos en db.pacientes</option>';
+    }
+    modal.style.display = 'flex';
+};
+
+window.cerrarCentroImpresion = function() {
+    document.getElementById('modalReportes').style.display = 'none';
+};
+
+window.prepararPDF = function() {
+    const selector = document.getElementById('selectPacienteImprimir');
+    const pIndex = selector.value;
+    if (pIndex === "") { alert("Seleccioná un paciente"); return; }
+
+    const paciente = db.pacientes[pIndex];
+    const checks = document.querySelectorAll('#listaDocumentos input:checked');
+    if (checks.length === 0) { alert("Marcá qué querés imprimir"); return; }
+
+    const ventana = window.open('', '', 'width=900,height=1000');
+    
+    ventana.document.write(`
+        <html>
+        <head>
+            <title>Reporte Clínico - ${paciente.nombre}</title>
+            <style>
+                body { font-family: 'Segoe UI', Arial, sans-serif; padding: 40px; color: #333; line-height: 1.6; }
+                .header { border-bottom: 3px solid #00d4ff; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-start; }
+                .header-info h1 { margin: 0; color: #00d4ff; font-size: 22px; text-transform: uppercase; }
+                .header-profesional { text-align: right; font-size: 13px; line-height: 1.4; color: #444; max-width: 400px; }
+                .paciente-box { background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 25px; border: 1px solid #ddd; border-left: 5px solid #00d4ff; }
+                .seccion { margin-bottom: 30px; page-break-inside: avoid; }
+                .seccion-titulo { background: #f0f0f0; padding: 8px; font-weight: bold; text-transform: uppercase; font-size: 13px; color: #444; border-bottom: 1px solid #ccc; margin-bottom: 10px; }
+                .contenido { padding: 5px; white-space: pre-wrap; font-size: 14px; }
+                .footer { margin-top: 40px; text-align: center; font-size: 11px; color: #999; border-top: 1px solid #eee; padding-top: 15px; }
+                @media print { .no-print { display: none; } }
+            </style>
+        </head>
+        <body>
+            <div class="no-print" style="text-align:right; margin-bottom: 20px;">
+                <button onclick="window.print()" style="padding: 12px 25px; background: #00d4ff; color:black; border: none; cursor: pointer; font-weight: bold; border-radius: 5px;">IMPRIMIR AHORA</button>
+            </div>
+
+            <div class="header">
+                <div class="header-info">
+                    <h1>REPORTE CLÍNICO</h1>
+                    <p>Fecha: ${new Date().toLocaleDateString()}</p>
+                </div>
+                <div class="header-profesional">
+                    <strong>Dr. y Mgter. Rubén M. Pereyra</strong><br>
+                    Lic. en Psicología<br>
+                    Mgter. en Neuropsicología Clínica<br>
+                    Dr. en Psicología con Orientación en Neurociencia Aplicada
+                </div>
+            </div>
+
+            <div class="paciente-box">
+                <strong>PACIENTE:</strong> ${paciente.nombre.toUpperCase()}<br>
+                <strong>ID:</strong> HC-${parseInt(pIndex) + 1}
+            </div>
+    `);
+
+    checks.forEach(c => {
+        const campo = c.value; 
+        const titulo = c.parentElement.innerText.trim();
+        const texto = paciente[campo] || "<i>No se registran datos cargados en esta sección.</i>";
+
+        ventana.document.write(`
+            <div class="seccion">
+                <div class="seccion-titulo">${titulo}</div>
+                <div class="contenido">${texto}</div>
+            </div>
+        `);
+    });
+
+    ventana.document.write(`
+            <div class="footer">Este documento es confidencial y para uso exclusivo profesional.</div>
+        </body>
+        </html>
+    `);
+
+    ventana.document.close();
+
+};
+/* --- BLOQUE 3: LÓGICA DE DATOS, BUSCADOR Y REPORTES --- */
+
+// 1. FUNCIÓN PARA ABRIR Y POBLAR
+function abrirMedidorNeural() {
+    document.getElementById('modalMedidor').style.display = 'flex';
+    
+    // Poblamos el selector con tu lógica de db.pacientes
+    var selPrintPac = document.getElementById('selectPacienteNeural');
+    if (selPrintPac && typeof db !== 'undefined' && db.pacientes) {
+        selPrintPac.innerHTML = '<option value="">-- Seleccionar --</option>' + 
+            db.pacientes.map(p => `<option value="${p.id}">${p.nombre}</option>`).join('');
+    }
+    
+    dibujarIndicadores();
+}
+
+// 2. DIBUJAR LAS CASILLAS DE VERIFICACIÓN
+function dibujarIndicadores() {
+    var indC = ["Estrés", "Exigencia Laboral", "Ansiedad", "Rumiación"];
+    var indR = ["Calidad de Sueño", "Descanso", "Actividad Física", "Nutrición"];
+    
+    var htmlC = "";
+    for (var i = 0; i < indC.length; i++) {
+        htmlC += `<div style="margin-bottom:12px; font-size:13px;"><b>${indC[i]}:</b><br>
+            <input type="radio" name="c${i}" value="0" checked> Adecuada | 
+            <input type="radio" name="c${i}" value="1"> Regular | 
+            <input type="radio" name="c${i}" value="2"> Inadecuada</div>`;
+    }
+    document.getElementById('containerCarga').innerHTML = htmlC;
+
+    var htmlR = "";
+    for (var i = 0; i < indR.length; i++) {
+        htmlR += `<div style="margin-bottom:12px; font-size:13px;"><b>${indR[i]}:</b><br>
+            <input type="radio" name="r${i}" value="2"> Adecuada | 
+            <input type="radio" name="r${i}" value="1"> Regular | 
+            <input type="radio" name="r${i}" value="0" checked> Inadecuada</div>`;
+    }
+    document.getElementById('containerReserva').innerHTML = htmlR;
+}
+
+// 3. SIMULADOR VISUAL (CON AUTOCREACIÓN DE MODAL)
+function abrirSimuladorDesdeMedidor() {
+    if (!document.getElementById('modalSimulador')) {
+        var modalHTML = `
+        <div id="modalSimulador" style="display:none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.95); align-items: center; justify-content: center; font-family: Arial;">
+            <div style="background-color: #111; color: white; padding: 30px; border-radius: 15px; width: 90%; max-width: 500px; border: 2px solid #ff9800; text-align: center;">
+                <h2 style="color: #ff9800;">🧠 Balance Dinámico Neural</h2>
+                <div id="resultadoTexto" style="font-weight: bold; font-size: 24px; margin-bottom: 15px;">-</div>
+                <div style="background: #333; height: 30px; border-radius: 15px; overflow: hidden; width: 100%; border: 1px solid #555;">
+                    <div id="barraProgreso" style="width: 50%; height: 100%; background: linear-gradient(to right, #ff5252, #ffeb3b, #4caf50); transition: width 0.8s;"></div>
+                </div>
+                <p id="explicacionNeuro" style="font-size: 15px; color: #ccc; margin-top: 20px; font-style: italic;"></p>
+                <button onclick="document.getElementById('modalSimulador').style.display='none'" style="margin-top: 20px; padding: 10px 20px; background: #ff9800; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">Regresar</button>
+            </div>
+        </div>`;
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+    }
+
+    var carga = 0, reserva = 0;
+    for(var i=0; i<4; i++) {
+        var c = document.querySelector(`input[name="c${i}"]:checked`);
+        var r = document.querySelector(`input[name="r${i}"]:checked`);
+        if(c) carga += parseInt(c.value);
+        if(r) reserva += parseInt(r.value);
+    }
+    
+    var balance = reserva - carga;
+    document.getElementById('modalSimulador').style.display = 'flex';
+    document.getElementById('barraProgreso').style.width = ((balance + 8) / 16 * 100) + "%";
+    
+    var txt = document.getElementById('resultadoTexto');
+    var exp = document.getElementById('explicacionNeuro');
+    txt.innerText = "BALANCE: " + (balance > 0 ? "+" : "") + balance;
+    txt.style.color = balance <= -3 ? "#ff5252" : (balance >= 3 ? "#4caf50" : "#ffeb3b");
+    exp.innerText = balance <= -3 ? "CLAUDICACIÓN NEURAL" : (balance >= 3 ? "RESILIENCIA ÓPTIMA" : "BALANCE FRÁGIL");
+}
+
+// 4. GENERAR REPORTE PARA IMPRIMIR O PDF
+function generarReporteIA() {
+    var select = document.getElementById('selectPacienteNeural');
+    var pacienteNombre = select.options[select.selectedIndex].text;
+    if (!select.value) { alert("Seleccione un paciente."); return; }
+
+    var carga = 0, reserva = 0;
+    for(var i=0; i<4; i++) {
+        var c = document.querySelector(`input[name="c${i}"]:checked`);
+        var r = document.querySelector(`input[name="r${i}"]:checked`);
+        if(c) carga += parseInt(c.value);
+        if(r) reserva += parseInt(r.value);
+    }
+    var balance = reserva - carga;
+    var estado = balance <= -3 ? "CLAUDICACIÓN NEURAL" : (balance >= 3 ? "RESILIENCIA ÓPTIMA" : "BALANCE FRÁGIL");
+
+    var win = window.open('', '_blank');
+    win.document.write(`
+        <html><head><title>Reporte Elite 4.0</title><style>
+            body { font-family: Arial; padding: 40px; }
+            .box { border: 2px solid #673ab7; padding: 30px; border-radius: 10px; }
+            h1 { color: #673ab7; text-align: center; margin-top: 0; }
+            .res { font-size: 24px; text-align: center; margin: 20px; font-weight: bold; padding: 10px; border: 1px solid #ccc; }
+            button { background: #673ab7; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer; }
+            @media print { .no-print { display: none; } }
+        </style></head><body>
+            <div class="box">
+                <h1>REPORTE DE BALANCE NEURAL</h1>
+                <p><b>Paciente:</b> ${pacienteNombre} | <b>Fecha:</b> ${new Date().toLocaleDateString()}</p>
+                <div class="res">Puntaje Balance: ${balance > 0 ? "+" : ""}${balance} <br> ${estado}</div>
+                <p><b>Análisis:</b> Carga Alostática: ${carga} pts | Reserva Metabólica: ${reserva} pts</p>
+                <hr>
+                <div class="no-print"><button onclick="window.print()">Imprimir o Guardar PDF</button></div>
+            </div>
+        </body></html>`);
+}
+
+function cerrarMedidor() { document.getElementById('modalMedidor').style.display = 'none'; }
+/* --- SISTEMA DE ANCLAJES ELITE 4.0: CORRECCIÓN FINAL --- */
+
+function abrirAnclajes() {
+    // 1. Mostrar el modal
+    document.getElementById('modalAnclajes').style.display = 'flex';
+    
+    // 2. Poblar selector (Detección segura de Nombre/Teléfono)
+    var selAnclaje = document.getElementById('selectPacienteAnclaje');
+    if (selAnclaje && typeof db !== 'undefined' && db.pacientes) {
+        selAnclaje.innerHTML = '<option value="">-- Seleccionar Paciente --</option>';
+        
+        db.pacientes.forEach(function(p) {
+            var opt = document.createElement('option');
+            // Usamos la misma lógica que el Medidor Neural
+            opt.value = p.telefono || p[4] || ""; 
+            opt.textContent = p.nombre || p[1] || "Sin Nombre";
+            selAnclaje.appendChild(opt);
+        });
+    }
+
+    // 3. Limpiar campos
+    document.getElementById('task1').value = "";
+    document.getElementById('task2').value = "";
+    document.getElementById('task3').value = "";
+}
+
+function enviarWhatsAppTarea() {
+    var select = document.getElementById('selectPacienteAnclaje');
+    
+    // Validar que se haya seleccionado un paciente
+    if (!select || select.selectedIndex <= 0) {
+        alert("Por favor, selecciona un paciente de la lista.");
+        return;
+    }
+
+    var telefonoRaw = select.value;
+    var nombrePaciente = select.options[select.selectedIndex].text;
+    
+    var t1 = document.getElementById('task1').value;
+    var t2 = document.getElementById('task2').value;
+    var t3 = document.getElementById('task3').value;
+    
+    if(!t1 || !t2 || !t3) {
+        alert("Completá los 3 puntos de la prescripción.");
+        return;
+    }
+
+    // Limpiamos el número: solo números
+    var numLimpio = telefonoRaw.replace(/\D/g, '');
+    
+    // Mensaje formateado para WhatsApp
+    var mensaje = "*PRESCRIPCIÓN TERAPÉUTICA - ELITE 4.0*\n" +
+                  "----------------------------------------\n\n" +
+                  "Hola *" + nombrePaciente + "*, te comparto los puntos de hoy:\n\n" +
+                  "*1. ANCLAJE:* " + t1 + "\n" +
+                  "*2. TAREA:* " + t2 + "\n" +
+                  "*3. FOCO:* " + t3 + "\n\n" +
+                  "----------------------------------------\n" +
+                  "_Cordialmente, Agenda Elite._";
+
+    // URL universal que funciona en local y online
+    var url = "https://api.whatsapp.com/send?phone=" + numLimpio + "&text=" + encodeURIComponent(mensaje);
+    
+    // ABRIR WHATSAPP
+    window.open(url, '_blank');
+    
+    // Cerrar el modal
+    document.getElementById('modalAnclajes').style.display = 'none';
+}
+function prepararRecordatorio() {
+    document.getElementById('modalRecordatorio').style.display = 'flex';
+    var selector = document.getElementById('paciRec');
+    selector.innerHTML = '<option value="">-- Seleccionar --</option>';
+
+    if (typeof db !== 'undefined' && db.pacientes) {
+        db.pacientes.forEach(function(p) {
+            var nombre = p.nombre || p[1];
+            var tel = p.telefono || p[4];
+            var opt = document.createElement('option');
+            opt.value = tel;
+            opt.textContent = nombre;
+            selector.appendChild(opt);
+        });
+    }
+}
+
+function enviarWA() {
+    var sel = document.getElementById('paciRec');
+    var fec = document.getElementById('fechaRec').value;
+    
+    if (sel.value === "" || fec === "") {
+        alert("Faltan datos: Elegí un paciente y escribí fecha/hora.");
+        return;
+    }
+
+    var nro = sel.value.replace(/\D/g, '');
+    var nom = sel.options[sel.selectedIndex].text;
+    var msg = encodeURIComponent("*RECORDATORIO TURNO*\n\nHola *" + nom + "*, te confirmo tu próximo turno:\n📅 *" + fec + "*\n\n_Por favor, confirma asistencia. Saludos._");
+    
+    window.open("https://api.whatsapp.com/send?phone=" + nro + "&text=" + msg, "_blank");
+    document.getElementById('modalRecordatorio').style.display = 'none';
+    document.getElementById('fechaRec').value = "";
+}
+</script>
+<div id="modalMedidor" style="display:none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); align-items: center; justify-content: center; font-family: Arial, sans-serif;">
+    <div style="background-color: #1a1a1a; color: white; padding: 25px; border-radius: 12px; width: 95%; max-width: 800px; border: 2px solid #673ab7; max-height: 90vh; overflow-y: auto; box-shadow: 0 0 20px rgba(103, 58, 183, 0.5);">
+        
+        <h2 style="color: #673ab7; text-align: center; margin-top: 0;">📊 Evaluación de Balance Neurobiológico</h2>
+        
+        <div style="margin-bottom: 20px; text-align: center; background: #222; padding: 15px; border-radius: 8px; border: 1px solid #444;">
+            <label style="font-weight: bold; color: #aaa; margin-right: 10px;">Paciente:</label>
+            <select id="selectPacienteNeural" style="padding: 8px; border-radius: 5px; width: 300px; background: #333; color: white; border: 1px solid #673ab7;">
+                <option value="">-- Seleccionar --</option>
+            </select>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div style="background: rgba(255,82,82,0.05); padding: 15px; border-radius: 10px; border: 1px solid #ff5252;">
+                <h4 style="color: #ff5252; margin: 0 0 10px 0; border-bottom: 1px solid #ff5252; padding-bottom: 5px;">Indicadores de Carga</h4>
+                <div id="containerCarga"></div>
+            </div>
+            <div style="background: rgba(76,175,80,0.05); padding: 15px; border-radius: 10px; border: 1px solid #4caf50;">
+                <h4 style="color: #4caf50; margin: 0 0 10px 0; border-bottom: 1px solid #4caf50; padding-bottom: 5px;">Factores de Reserva</h4>
+                <div id="containerReserva"></div>
+            </div>
+        </div>
+
+        <div style="margin-top: 25px; text-align: center; display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+            <button onclick="abrirSimuladorDesdeMedidor()" style="background: #ff9800; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">Simulador Visual</button>
+            <button onclick="generarReporteIA()" style="background: #03a9f4; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">Reporte IA</button>
+            <button onclick="cerrarMedidor()" style="background: #444; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">Cerrar</button>
+        </div>
+    </div>
+</div>
+<div id="modalAnclajes" style="display:none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); align-items: center; justify-content: center; font-family: Arial, sans-serif;">
+    <div style="background-color: #ffffff; color: #333; padding: 25px; border-radius: 15px; width: 95%; max-width: 500px; border-top: 10px solid #00796b; box-shadow: 0 10px 25px rgba(0,0,0,0.3);">
+        
+        <h2 style="color: #00796b; text-align: center; margin-top: 0;">📝 Prescripción Terapéutica</h2>
+        
+        <div style="margin-bottom: 20px; background: #f4f4f4; padding: 10px; border-radius: 8px;">
+            <label style="font-weight: bold; color: #00796b; display: block; margin-bottom: 5px;">Seleccionar Paciente:</label>
+            <select id="selectPacienteAnclaje" style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #00796b;">
+                <option value="">-- Seleccionar --</option>
+            </select>
+        </div>
+
+        <div>
+            <label style="font-weight: bold; color: #00796b;">1. Anclaje Principal (Insight):</label>
+            <input id="task1" type="text" style="width: 100%; padding: 10px; margin: 5px 0 15px 0; border: 1px solid #ccc; border-radius: 5px;">
+            
+            <label style="font-weight: bold; color: #00796b;">2. Tarea Operativa (Acción):</label>
+            <input id="task2" type="text" style="width: 100%; padding: 10px; margin: 5px 0 15px 0; border: 1px solid #ccc; border-radius: 5px;">
+            
+            <label style="font-weight: bold; color: #00796b;">3. Foco de Atención:</label>
+            <input id="task3" type="text" style="width: 100%; padding: 10px; margin: 5px 0 15px 0; border: 1px solid #ccc; border-radius: 5px;">
+        </div>
+
+        <div style="margin-top: 20px; text-align: center; display: flex; flex-direction: column; gap: 10px;">
+            <button onclick="enviarWhatsAppTarea()" style="background: #25D366; color: white; padding: 12px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 16px;">
+                📱 Enviar WhatsApp Directo
+            </button>
+            <button onclick="document.getElementById('modalAnclajes').style.display='none'" style="background: #eee; color: #333; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">Cancelar</button>
+        </div>
+    </div>
+</div>
+<div id="modalAnclajes" style="display:none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); align-items: center; justify-content: center; font-family: Arial, sans-serif;">
+    <div style="background-color: #ffffff; color: #333; padding: 25px; border-radius: 15px; width: 95%; max-width: 500px; border-top: 10px solid #00796b;">
+        <h2 style="color: #00796b; text-align: center; margin-top: 0;">📝 Prescripción Terapéutica</h2>
+        <div style="margin-bottom: 20px;">
+            <label style="font-weight: bold; display: block; margin-bottom: 5px;">Seleccionar Paciente:</label>
+            <select id="selectPacienteAnclaje" style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #00796b;"></select>
+        </div>
+        <div style="margin-top: 20px; text-align: center; display: flex; flex-direction: column; gap: 10px;">
+            <button onclick="enviarWhatsAppTarea()" style="background: #25D366; color: white; padding: 12px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">📱 Enviar WhatsApp</button>
+            <button onclick="document.getElementById('modalAnclajes').style.display='none'" style="background: #eee; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<div id="modalRecordatorio" style="display:none; position: fixed; z-index: 99999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; font-family: Arial, sans-serif;">
+    <div style="background: white; padding: 25px; border-radius: 15px; width: 320px; border-top: 10px solid #25D366; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+        <h3 style="text-align:center; color:#128C7E; margin-top:0;">⏰ Nuevo Recordatorio</h3>
+        <label style="display:block; font-weight:bold; margin-bottom:5px;">Paciente:</label>
+        <select id="paciRec" style="width:100%; padding:10px; margin-bottom:15px; border-radius:5px; border:1px solid #ccc;"></select>
+        <label style="display:block; font-weight:bold; margin-bottom:5px;">Día y Hora:</label>
+        <input id="fechaRec" type="text" placeholder="Ej: Mañana 10:00 hs" style="width:100%; padding:10px; margin-bottom:20px; border-radius:5px; border:1px solid #ccc;">
+        <button onclick="enviarWA()" style="width:100%; background:#25D366; color:white; border:none; padding:12px; border-radius:5px; font-weight:bold; cursor:pointer; font-size:16px;">ENVIAR WHATSAPP</button>
+        <button onclick="document.getElementById('modalRecordatorio').style.display='none'" style="width:100%; background:#f1f1f1; color:#666; margin-top:10px; border:none; padding:8px; border-radius:5px; cursor:pointer;">Cerrar</button>
+    </div>
+</div>
+</body>
+
+</html>
